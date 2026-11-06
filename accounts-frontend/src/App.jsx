@@ -122,6 +122,7 @@ import FrmEmployeeUpdateList from "./pages/Master/FrmEmployeeUpdateList";
 import FrmBroadSheetCreditReport from "./pages/Reports/FrmBroadSheetCreditReport";
 import FrmReceiptKarjat from "./pages/Transaction/FrmReceiptKarjat";
 import FrmReceiptListKarjat from "./pages/Transaction/FrmReceiptListKarjat";
+import RptPartyBillPayment from "./pages/Reports/RptPartyBillPayment";
 
 const Home = () => <Button>Click me</Button>;
 
@@ -612,6 +613,10 @@ export const router = createBrowserRouter([
        {
         path:"Transactions/FrmReceiptListKarjat",
         element:<FrmReceiptListKarjat />,
+       },
+       {
+        path:"ReportsForm/RptPartyBillPayment",
+        element:<RptPartyBillPayment />,
        },
     ],
   },

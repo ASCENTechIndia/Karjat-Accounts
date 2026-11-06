@@ -163,6 +163,7 @@ app.use("/api/InterestMst", require("./modules/Master/FrmInterestRtMst/FrmIntere
 app.use("/api/FrmEmployeeAccountSummary", require("./modules/Reports/FrmBudgetReport/FrmBudgetReport.routes"));
 app.use("/api/employee-status", require("./modules/Master/FrmEmpStatusUpdate/empStatusUpdate.route"));
 app.use("/api/FrmBroadSheetCreditReport", require("./modules/Reports/FrmBroadSheetCreditReport/FrmBroadSheetCreditReport.routes"));
+app.use("/api/RptPartyBillPayment", require("./modules/Reports/RptPartyBillPayment/RptPartyBillPayment.routes"));
 
 app.use(errorMiddleware);
 
