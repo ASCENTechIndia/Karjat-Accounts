@@ -27,6 +27,23 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
+import { z } from "zod";
+
+const receiptSchema = z.object({
+  emailAddress: z
+    .string()
+    .trim()
+    .refine(
+      (val) => val === "" || /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(val),
+      { message: "कृपया वैध ईमेल आयडी प्रविष्ट करा (उदा. name@example.com)" }
+    ),
+});
+
+const getLocalDateString = (date) => {
+  if (!date) return "";
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
 const FrmReceiptKarjat = () => {
   const { user, token } = useAuth();
@@ -126,8 +143,10 @@ const FrmReceiptKarjat = () => {
       );
 
       const formatted = (res.data?.data?.rows || []).map((item) => ({
-        value: item.NUM_RECACCCONFIG_ACCNO?.toString() || "",
+        // value: item.NUM_RECACCCONFIG_ACCNO?.toString() || "",
+        value: `${item.NUM_RECACCCONFIG_ACCNO}-${item.ACCOUNTSEARCHNAME}`, 
         label: item.ACCOUNTSEARCHNAME || "",
+        accno: item.NUM_RECACCCONFIG_ACCNO?.toString() || "",
       }));
 
       setLedgerOptions(formatted);
@@ -168,12 +187,45 @@ const FrmReceiptKarjat = () => {
     }
   };
 
+  // useEffect(() => {
+  //    if (ulbId) {
+  //     fetchZones();
+  //     fetchReceiptTypes();
+  //     fetchBanks();
+  //   }
+  // }, [ulbId]);
+
   useEffect(() => {
-     if (ulbId) {
-      fetchZones();
-      fetchReceiptTypes();
-      fetchBanks();
-    }
+    const fetchInitialData = async () => {
+      if (!ulbId) return;
+
+      Swal.fire({
+        title: "Loading...",
+        text: "Please wait while we load the data",
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        },
+      });
+
+      try {
+        await Promise.all([
+          fetchZones(),
+          fetchReceiptTypes(),
+          fetchBanks(),
+        ]);
+      } catch (err) {
+        console.error("Error loading initial data:", err);
+        Swal.fire({
+          text: "डेटा लोड करताना त्रुटी आली",
+          confirmButtonColor: "#1e3a8a",
+        });
+      } finally {
+        Swal.close();
+      }
+    };
+
+    fetchInitialData();
   }, [ulbId]);
 
   const handleAddRow = (values, setFieldValue) => {
@@ -203,7 +255,8 @@ const FrmReceiptKarjat = () => {
     );
 
     const newSavedRow = {
-      subLedger: values.subLedger,
+      // subLedger: values.subLedger,
+      subLedger: selectedHead?.accno || "",
       headName: selectedHead?.label || "",
       amount: values.rowAmount,
     };
@@ -219,14 +272,11 @@ const FrmReceiptKarjat = () => {
 
   const handleDeleteRow = (index) => {
     if (index === tableData.length - 1) return; 
-    // const confirmDelete = window.confirm("तुम्हाला ही नोंद काढायची आहे का?");
-    // if (!confirmDelete) return;
-    
     setTableData((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleIfscChange = async (e, setFieldValue) => {
-    const ifsc = e.target.value.toUpperCase();
+    const ifsc = e.target.value.toUpperCase().trim();
     setFieldValue("ifscCode", ifsc);
 
     if (ifsc.length === 11) {
@@ -245,6 +295,8 @@ const FrmReceiptKarjat = () => {
         if (data && data.bank && data.branch) {
           setFieldValue("bankName", data.bank.BANKNAME || "");
           setFieldValue("branchName", data.branch.BRANCHNAME || "");
+          setFieldValue("bankId", data.bank.BANKID?.toString() || "");
+          setFieldValue("branchId", data.branch.BRANCHID?.toString() || "");
         } else {
           Swal.fire({
             text: "या IFSC कोडची माहिती सापडली नाही. कृपया पुन्हा तपासा.",
@@ -272,7 +324,8 @@ const FrmReceiptKarjat = () => {
     
     const finalTableData = hasDraftData 
       ? [...tableData.slice(0, -1), { 
-          subLedger: values.subLedger, 
+          // subLedger: values.subLedger, 
+          subLedger: selectedHead?.accno || "",
           headName: selectedHead?.label || "", 
           amount: values.rowAmount 
         }] 
@@ -317,6 +370,37 @@ const FrmReceiptKarjat = () => {
         Swal.fire({ text: 'इन्स्ट्रुमेंट दिनांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
         return;
       }
+      const selectedChequeDate = getLocalDateString(values.chequeinstrumentDate);
+      const todayDate = getLocalDateString(new Date());
+      
+      if (selectedChequeDate > todayDate) {
+        Swal.fire({ 
+          text: 'भविष्यातील दिनांक निवडू शकत नाही. कृपया आजचा किंवा पूर्वीचा दिनांक निवडा.', 
+          confirmButtonColor: '#1e3a8a' 
+        });
+        return;
+      }
+    }
+
+    if (values.bharnyachePrakar === "dd") {
+      if (!values.chequeinstrumentNumber) {
+        Swal.fire({ text: 'इन्स्ट्रुमेंट क्रमांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        return;
+      }
+      if (!values.chequeinstrumentDate) {
+        Swal.fire({ text: 'इन्स्ट्रुमेंट दिनांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        return;
+      }
+      const selectedChequeDate = getLocalDateString(values.chequeinstrumentDate);
+      const todayDate = getLocalDateString(new Date());
+      
+      if (selectedChequeDate > todayDate) {
+        Swal.fire({ 
+          text: 'भविष्यातील दिनांक निवडू शकत नाही. कृपया आजचा किंवा पूर्वीचा दिनांक निवडा.', 
+          confirmButtonColor: '#1e3a8a' 
+        });
+        return;
+      }
     }
 
     if (values.bharnyachePrakar === "directBank") {
@@ -326,6 +410,16 @@ const FrmReceiptKarjat = () => {
       }
       if (!values.instrumentDate) {
         Swal.fire({ text: 'इन्स्ट्रुमेंट दिनांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        return;
+      }
+      const selectedChequeDate = getLocalDateString(values.instrumentDate);
+      const todayDate = getLocalDateString(new Date());
+      
+      if (selectedChequeDate > todayDate) {
+        Swal.fire({ 
+          text: 'भविष्यातील दिनांक निवडू शकत नाही. कृपया आजचा किंवा पूर्वीचा दिनांक निवडा.', 
+          confirmButtonColor: '#1e3a8a' 
+        });
         return;
       }
       if (!values.directBankName) {
@@ -338,8 +432,26 @@ const FrmReceiptKarjat = () => {
       }
     }
 
+    const emailResult = receiptSchema.safeParse({ emailAddress: values.emailAddress });
+    if (!emailResult.success) {
+      Swal.fire({
+        text: emailResult.error.issues[0]?.message,
+        confirmButtonColor: "#1e3a8a",
+      });
+      return;
+    }
+
     if (isSubmitting) return;
     setIsSubmitting(true);
+
+    Swal.fire({
+      title: "Saving...",
+      text: "Please wait",
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
 
     try {
       const formatDate = (date) => {
@@ -386,7 +498,7 @@ const FrmReceiptKarjat = () => {
 
       const paramStr = [
         TransDate, 
-        values.pavtiPrakar, 
+        InMode == 2 ? RefNo :values.pavtiPrakar,
         recModeId, 
         values.prashasakiyaVibhag || "0", 
         0, 
@@ -395,7 +507,7 @@ const FrmReceiptKarjat = () => {
         InMode, 
         RefNo, 
         values.prashasakiyaVibhag || "", 
-        values.shera || "", 
+        InMode == 2 ? "" : (values.shera || ""), 
         1,  
         1,  
         totalAmount,
@@ -406,8 +518,14 @@ const FrmReceiptKarjat = () => {
         values.mobaliKramank || "",
         values.anudanKramank || "1",
         recModeId,
-        values.directBankName || "0",
-        values.directAccountNo || "0",
+        // values.directBankName || "0",
+        // values.directAccountNo || "0",
+        recModeId == 2 
+          ? (values.bankId || "0") 
+          : (values.directBankName || "0"),
+        recModeId == 2 
+          ? (values.branchId || "0") 
+          : (values.directAccountNo || "0"),
         String(values.chequeinstrumentNumber || values.instrumentNumber || "").substring(0, 10),
         values.chequeinstrumentDate ? formatDate(values.chequeinstrumentDate) : 
         values.instrumentDate ? formatDate(values.instrumentDate) : ""
@@ -461,6 +579,8 @@ const FrmReceiptKarjat = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
 
+      Swal.close();
+
       Swal.fire({
         text: res.data?.data?.message || "पावती यशस्वीरित्या जतन केली गेली!",
         confirmButtonColor: "#1e3a8a",
@@ -497,6 +617,8 @@ const FrmReceiptKarjat = () => {
     ifscCode: "",
     bankName: "",
     branchName: "",
+    bankId: "",
+    branchId: "", 
     chequeinstrumentNumber: "",
     chequeinstrumentDate: "",
 
@@ -533,6 +655,86 @@ const FrmReceiptKarjat = () => {
           }
         }, [values.directBankName]);
 
+        useEffect(() => {
+          const fetchReceiptData = async () => {
+            if (!refNo || !ulbId) return;
+            if (receiptTypes.length === 0 || zones.length === 0) return;
+
+            Swal.fire({
+              title: "Loading Receipt Data...",
+              allowOutsideClick: false,
+              didOpen: () => Swal.showLoading(),
+            });
+
+            try {
+              const headerRes = await axios.post(
+                `${BASE_URL}/api/FrmReceiptKarjat/receipt-header`,
+                { refNo: Number(refNo), ulbId: Number(ulbId) },
+                { headers: { Authorization: `Bearer ${token}` } }
+              );
+
+              const header = headerRes.data?.data?.rows?.[0];
+              if (header) {
+                setFieldValue("sandarbhaKramank", header.SANDHARBHNO || "");
+                setFieldValue("pavtiPrakar", String(header.RECTYPEID || ""));
+                setFieldValue("pavtiDinank", header.RECDATE ? new Date(header.RECDATE) : null);
+                setFieldValue("sandarbhaDinank", header.SANDHARBHDATE ? new Date(header.SANDHARBHDATE) : null);
+                setFieldValue("dvareAda", header.DWAREADA || "");
+                setFieldValue("mobaliKramank", header.MOBNO?.toString() || "");
+                setFieldValue("emailAddress", header.EMAILID || "");
+                setFieldValue("prashasakiyaVibhag", String(header.PRASHASKIYAVIBHAGID || ""));
+                setFieldValue("anudanKramank", String(header.ANUDANNO || ""));
+                setFieldValue("shera", header.NARRATION_REMARK || "");
+
+                const recModeId = header.RECMODEID;
+                const modeMappingReverse = { 1: "rokh", 2: "dhanadesh", 3: "dd", 4: "directBank" };
+                const modeString = modeMappingReverse[recModeId] || "rokh";
+                setFieldValue("bharnyachePrakar", modeString);
+
+                if (header.IFSCCODE) {
+                  setFieldValue("ifscCode", header.IFSCCODE);
+                  handleIfscChange({ target: { value: header.IFSCCODE } }, setFieldValue);
+                }
+
+                if (modeString === "directBank") {
+                  setFieldValue("directBankName", header.BANKID && header.BANKID !== 0 ? String(header.BANKID) : "");
+                  setFieldValue("directAccountNo", header.BRANCHID && header.BRANCHID !== 0 ? String(header.BRANCHID) : "");
+                  setFieldValue("instrumentNumber", header.CHEQUENO || "");
+                  setFieldValue("instrumentDate", header.CHEQUEDATE ? new Date(header.CHEQUEDATE) : null);
+                } else {
+                  setFieldValue("chequeinstrumentNumber", header.CHEQUENO || "");
+                  setFieldValue("chequeinstrumentDate", header.CHEQUEDATE ? new Date(header.CHEQUEDATE) : null);
+                }
+              }
+
+              const detailsRes = await axios.post(
+                `${BASE_URL}/api/FrmReceiptKarjat/receipt-details`,
+                { refNo: Number(refNo) },
+                { headers: { Authorization: `Bearer ${token}` } }
+              );
+
+              const details = detailsRes.data?.data?.rows || [];
+              console.log("details: ", details)
+              if (details.length > 0) {
+                const formattedTable = details.map((item) => ({
+                  subLedger: item.NUM_RECACCCONFIG_ACCNO?.toString() || "",
+                  headName: item.ACCOUNTSEARCHNAME || "",
+                  amount: item.NUM_RECEIPTDET_AMOUNT || "",
+                }));
+                setTableData([...formattedTable, { subLedger: "", headName: "", amount: "" }]);
+              } else {
+                setTableData([{ subLedger: "", headName: "", amount: "" }]);
+              }
+            } catch (err) {
+              console.error("Error fetching receipt data:", err);
+            } finally {
+              Swal.close();
+            }
+          };
+
+          fetchReceiptData();
+        }, [refNo, ulbId, receiptTypes, zones]);
+
         return (
           <Form>
             <motion.div
@@ -558,6 +760,7 @@ const FrmReceiptKarjat = () => {
                         value={values.pavtiDinank}
                         onChange={(d) => setFieldValue("pavtiDinank", d)}
                         className="w-full h-9"
+                        disabled
                       />
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -591,11 +794,12 @@ const FrmReceiptKarjat = () => {
                         <span>:</span>
                       </div>
                       <Input
-                        type="number"
+                        // type="number"
                         name="sandarbhaKramank"
                         value={values.sandarbhaKramank}
                         onChange={handleChange}
                         className="w-full h-9"
+                        maxLength={20}
                       />
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -649,6 +853,7 @@ const FrmReceiptKarjat = () => {
                         value={values.emailAddress}
                         onChange={handleChange}
                         className="w-full h-9"
+                        maxLength={30}
                       />
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -717,7 +922,7 @@ const FrmReceiptKarjat = () => {
                       पावती प्रवेशिका सारणी
                     </h3>
 
-                    <div className="rounded-md border border-gray-300 overflow-hidden">
+                    <div className="rounded-md border border-gray-300">
                       <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
                         <TableHeader className="bg-[#083c76]">
                           <TableRow>
@@ -883,7 +1088,7 @@ const FrmReceiptKarjat = () => {
                             <Input
                               name="bankName"
                               value={values.bankName}
-                              readOnly
+                              disabled
                               className="w-full h-9"
                             />
                           </div>
@@ -895,7 +1100,7 @@ const FrmReceiptKarjat = () => {
                             <Input
                               name="branchName"
                               value={values.branchName}
-                              readOnly
+                              disabled
                               className="w-full h-9"
                             />
                           </div>
@@ -931,7 +1136,39 @@ const FrmReceiptKarjat = () => {
                         </div>
                       )}
 
-                      {values.bharnyachePrakar === "dd" && <div></div>}
+                      {values.bharnyachePrakar === "dd" && (
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fadeIn">
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+                              <Label text="इन्स्ट्रुमेंट क्रमांक" required />
+                              <span>:</span>
+                            </div>
+                            <Input
+                              name="chequeinstrumentNumber"
+                              value={values.chequeinstrumentNumber}
+                              onChange={(e) => {
+                                const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+                                setFieldValue("chequeinstrumentNumber", val);
+                              }}
+                              maxLength={6}
+                              className="w-full h-9"
+                            />
+                          </div>
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+                              <Label text="इन्स्ट्रुमेंट दिनांक" required />
+                              <span>:</span>
+                            </div>
+                            <DatePicker
+                              value={values.chequeinstrumentDate}
+                              onChange={(d) =>
+                                setFieldValue("chequeinstrumentDate", d)
+                              }
+                              className="w-full h-9"
+                            />
+                          </div>
+                        </div>
+                      )}
 
                       {values.bharnyachePrakar === "directBank" && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fadeIn">
@@ -1051,7 +1288,7 @@ const FrmReceiptKarjat = () => {
                       type="button"
                       variant="outline"
                       className="border border-gray-400 text-black hover:bg-gray-100"
-                      onClick={() => navigate("/Transactions/FrmReceiptList")}
+                      onClick={() => navigate("/Transactions/FrmReceiptListKarjat")}
                     >
                       बंद करा
                     </Button>
