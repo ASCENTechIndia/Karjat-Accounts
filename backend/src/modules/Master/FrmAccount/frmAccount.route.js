@@ -19,7 +19,8 @@ router.post("/next-accountNo", auth(), controller.getNextAccountNo);
 router.post("/zone-list", auth(), controller.getZoneList);
 router.post("/save-account", auth(), controller.saveAccountMaster);
 router.post("/filtered-acc-subType", auth(), controller.getFilteredAccSubType);
-router.post("/credit-leasure",  auth(), controller.creditLeasure);
+router.post("/credit-leasure", auth(), controller.creditLeasure);
+router.post("/nidhi-accountNo", auth(), controller.getnidhiaccountNo);
 
 router.post("/account-details-pdf", auth(), controller.generateAccountDetailsPDF);
 

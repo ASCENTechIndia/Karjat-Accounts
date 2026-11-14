@@ -192,6 +192,12 @@ const creditLeasureService = async (corp_id) => {
   return await repo.creditLeasure(corp_id);
 };
 
+const getnidhiaccountNoService = async (nidhiId) => {
+  if (!nidhiId) {
+    throw new AppError("nidhiId are required", 400);
+  }
+  return await repo.nidhiaccountNoRepo(nidhiId);
+}
 
 module.exports = {
   getAccountDetailsService,
@@ -210,5 +216,6 @@ module.exports = {
   getZoneListService,
   saveAccountMasterService,
   getFilteredAccSubTypeService,
-  creditLeasureService
+  creditLeasureService,
+  getnidhiaccountNoService
 };
