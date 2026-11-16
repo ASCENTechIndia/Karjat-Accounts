@@ -25,7 +25,7 @@ const path = require("path");
 //   return ok(res, data, "Account details fetched successfully");
 // });
 exports.getAccountDetails = asyncHandler(async (req, res) => {
-  console.log("📥 Request Body:", req.body);  
+  console.log("📥 Request Body:", req.body);
   const { functionCode, ulbId, objectCode } = req.body;
 
   if (!ulbId) {
@@ -162,13 +162,14 @@ exports.getAccountMappingDetails = asyncHandler(async (req, res) => {
 exports.getNextAccountNo = asyncHandler(async (req, res) => {
   console.log("📥 Request Body:", req.body);
 
-  const { ulbId, glCode, subTypeId } = req.body;
+  const { ulbId, glCode, subTypeId, nidhiId } = req.body;
 
   if (!ulbId) throw new AppError("ulbId is required", 400);
   if (!glCode) throw new AppError("glCode is required", 400);
   if (!subTypeId) throw new AppError("subTypeId is required", 400);
+  if (!nidhiId) throw new AppError("nidhiId is required", 400);
 
-  const payload = { ulbId, glCode, subTypeId };
+  const payload = { ulbId, glCode, subTypeId, nidhiId };
 
   const data = await service.getNextAccountNoService(payload);
 
@@ -263,6 +264,11 @@ exports.creditLeasure = asyncHandler(async (req, res) => {
   return ok(res, data);
 });
 
+exports.getnidhiaccountNo = asyncHandler(async (req, res) => {
+  const { nidhiId } = req.body;
+  const data = await service.getnidhiaccountNoService(nidhiId);
+  return ok(res, data);
+});
 
 
 exports.generateAccountDetailsPDF = asyncHandler(async (req, res) => {

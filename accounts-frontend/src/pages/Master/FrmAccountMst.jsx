@@ -769,7 +769,7 @@ const FrmAccountMaster = () => {
         /* 🔥 AUTO ACCOUNT NUMBER */
         if (!isEditMode) {
           useEffect(() => {
-            if (!values.functionCode || !values.objectCode || !values.corp)
+            if (!values.functionCode || !values.objectCode || !values.corp || !values.fund)
               return;
 
             const generate = async () => {
@@ -778,10 +778,17 @@ const FrmAccountMaster = () => {
                   ulbId: Number(values.corp),
                   glCode: Number(values.functionCode),
                   subTypeId: Number(values.objectCode),
+                  nidhiId: Number(values.fund)
                 });
-
+                const nidhires = await api.post("/api/FrmAccount/nidhi-accountNo", {
+                  nidhiId: Number(values.fund)
+                });
                 const next = res.data?.data?.data?.NEXTACCNO || "";
-                const map = `${values.functionCode}${values.objectCode}${next}`;
+                console.log("next", next)
+
+                const nidhicode = nidhires.data?.data?.rows?.[0]?.VAR_NIDHI_CODE || "";
+                console.log(nidhicode)
+                const map = `${values.functionCode}${values.objectCode}${nidhicode}${next}`;
 
                 setFieldValue("accId", map);
               } catch (err) {
@@ -790,7 +797,7 @@ const FrmAccountMaster = () => {
             };
 
             generate();
-          }, [values.functionCode, values.objectCode, values.corp]);
+          }, [values.functionCode, values.objectCode, values.corp, values.fund]);
         }
 
         return (

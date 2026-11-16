@@ -410,11 +410,12 @@ async function getAccountMappingDetailsRepo({ glCode, accNo }) {
   return result.rows;
 }
 
-async function getNextAccountNoRepo({ ulbId, glCode, subTypeId }) {
+async function getNextAccountNoRepo({ ulbId, glCode, subTypeId, nidhiId }) {
   console.log("📤 Repo: Fetch Next Account Number", {
     ulbId,
     glCode,
     subTypeId,
+    nidhiId
   });
 
   const sql = `
@@ -424,9 +425,10 @@ async function getNextAccountNoRepo({ ulbId, glCode, subTypeId }) {
     WHERE num_accno_ulbid = :ulbId
       AND num_accno_glcode = :glCode
       AND num_accno_subtypeid = :subTypeId
+      AND num_accno_nidhiid = :nidhiId
   `;
 
-  const binds = { ulbId, glCode, subTypeId };
+  const binds = { ulbId, glCode, subTypeId, nidhiId };
 
   const result = await executeQuery(sql, binds);
 
@@ -587,6 +589,12 @@ const creditLeasure = async (corp_id) => {
   return executeQuery(query, { corp_id });
 };
 
+const nidhiaccountNoRepo = async (nidhiId) => {
+  const query = `
+    select var_nidhi_code from aoac_nidhi_master where num_nidhi_id = :nidhiId
+  `;
+  return executeQuery(query, { nidhiId });
+};
 
 module.exports = {
   getAccountDetailsRepo,
@@ -605,5 +613,6 @@ module.exports = {
   getZoneListRepo,
   saveAccountMasterRepo,
   getFilteredAccSubTypeRepo,
-  creditLeasure
+  creditLeasure,
+  nidhiaccountNoRepo
 };
