@@ -34,7 +34,7 @@ const FrmVoucherPreparreprint = () => {
   const [loading, setLoading] = useState(false);
   const [partyOptions, setPartyOptions] = useState([]);
   const [hasSearched, setHasSearched] = useState(false);
-  
+
   // Form state
   const [fromDate, setFromDate] = useState(new Date());
   const [toDate, setToDate] = useState(new Date());
@@ -55,10 +55,10 @@ const FrmVoucherPreparreprint = () => {
   const keyMapping = {
     "रेफ क्रमांक": "refNo",
     "पार्टीचे नाव": "partyName",
-    "प्रभाग": "zoneName",
+    प्रभाग: "zoneName",
     "व्हाउचर दिनांक": "voucherDate",
-    "रक्कम": "amount",
-    "प्रिंट": "print",
+    रक्कम: "amount",
+    प्रिंट: "print",
   };
 
   const formatDateForAPI = (date) => {
@@ -79,7 +79,7 @@ const FrmVoucherPreparreprint = () => {
       const res = await axios.post(
         `${BASE_URL}/api/Receipt/party`,
         { ulbid: ulbId },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
 
       if (res?.data?.data) {
@@ -87,7 +87,7 @@ const FrmVoucherPreparreprint = () => {
           res.data.data.map((p) => ({
             label: p.PARTYNAME,
             value: p.NUM_PARTYMST_PARTYID.toString(),
-          }))
+          })),
         );
       }
     } catch (err) {
@@ -117,7 +117,7 @@ const FrmVoucherPreparreprint = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       if (res?.data?.data?.success) {
@@ -140,37 +140,108 @@ const FrmVoucherPreparreprint = () => {
     }
   };
 
+  // const handlePrintPDF = async (refNo) => {
+  //   try {
+  //     const loader = Swal.fire({
+  //       title: "Generating PDF...",
+  //       allowOutsideClick: false,
+  //       showConfirmButton: false,
+  //       didOpen: () => Swal.showLoading(),
+  //     });
+
+  //     const res = await axios.post(
+  //       `${BASE_URL}/api/FrmVoucherPreparreprint/voucher-details-pdf`,
+  //       {
+  //         refNo: Number(refNo),
+  //         corp_id: Number(ulbId),
+  //       },
+  //       {
+  //         headers: {
+  //           Authorization: `Bearer ${token}`,
+  //         },
+  //       }
+  //     );
+
+  //     loader.close();
+
+  //     if (res?.data?.success && res?.data?.pdfUrl) {
+  //       window.open(res.data.pdfUrl, "_blank");
+  //     } else {
+  //       throw new Error("PDF generation failed");
+  //     }
+  //   } catch (error) {
+  //     console.error("PDF Error:", error);
+  //     Swal.fire({
+  //       text: error.response?.data?.message || "PDF तयार करताना त्रुटी आली.",
+  //       confirmButtonColor: "#1e3a8a",
+  //     });
+  //   }
+  // };
+
   const handlePrintPDF = async (refNo) => {
     try {
-      const loader = Swal.fire({
+      Swal.fire({
         title: "Generating PDF...",
+        text: "Please wait",
         allowOutsideClick: false,
         showConfirmButton: false,
         didOpen: () => Swal.showLoading(),
       });
 
-      const res = await axios.post(
-        `${BASE_URL}/api/FrmVoucherPreparreprint/voucher-details-pdf`,
-        {
+      let res;
+
+      if (Number(ulbId) === 1150) {
+        const payload = {
+          refNo: Number(refNo),
+          ulbId: Number(ulbId),
+        };
+
+        console.log("Form 63 PDF Payload:", payload);
+
+        res = await axios.post(
+          `${BASE_URL}/api/RptPartyBillPayment/generate-form63-pdf`,
+          payload,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+      } else {
+        const payload = {
           refNo: Number(refNo),
           corp_id: Number(ulbId),
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
+        };
+
+        console.log("Existing PDF Payload:", payload);
+
+        res = await axios.post(
+          `${BASE_URL}/api/FrmVoucherPreparreprint/voucher-details-pdf`,
+          payload,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           },
-        }
-      );
+        );
+      }
 
-      loader.close();
+      Swal.close();
 
+      // Common PDF response handling
       if (res?.data?.success && res?.data?.pdfUrl) {
         window.open(res.data.pdfUrl, "_blank");
       } else {
-        throw new Error("PDF generation failed");
+        Swal.fire({
+          text: res?.data?.message || "PDF तयार करताना त्रुटी आली.",
+          confirmButtonColor: "#1e3a8a",
+        });
       }
     } catch (error) {
+      Swal.close();
+
       console.error("PDF Error:", error);
+
       Swal.fire({
         text: error.response?.data?.message || "PDF तयार करताना त्रुटी आली.",
         confirmButtonColor: "#1e3a8a",
@@ -222,7 +293,10 @@ const FrmVoucherPreparreprint = () => {
         </CardHeader>
 
         <CardContent className="p-4 space-y-6">
-          <motion.div variants={item} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <motion.div
+            variants={item}
+            className="grid grid-cols-1 md:grid-cols-3 gap-4"
+          >
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
               <div className="sm:w-36 flex justify-between">
                 <Label text="दिनांका पासुन" />
@@ -295,7 +369,7 @@ const FrmVoucherPreparreprint = () => {
                 माहिती लोड होत आहे...
               </div>
             )}
-            
+
             {/* {!loading && hasSearched && filteredVoucherList.length === 0 && (
               <div className="py-10 text-center text-sm text-muted-foreground">
                 कोणतीही माहिती उपलब्ध नाही

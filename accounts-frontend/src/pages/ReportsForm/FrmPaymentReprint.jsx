@@ -122,49 +122,118 @@ const FrmPaymentReprint = () => {
     }
   };
 
-  const handlePrint = async (refno) => {
-    try {
-      Swal.fire({
-        title: "Generating PDF...",
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        showConfirmButton: false,
-        didOpen: () => Swal.showLoading(),
-      });
+  // const handlePrint = async (refno) => {
+  //   try {
+  //     Swal.fire({
+  //       title: "Generating PDF...",
+  //       allowOutsideClick: false,
+  //       allowEscapeKey: false,
+  //       showConfirmButton: false,
+  //       didOpen: () => Swal.showLoading(),
+  //     });
 
-      const res = await axios.post(
-        `${BASE_URL}/api/frmPayment/payment-pdf`,
-        {
-          refno,
-          ulbid: Number(ulbId),
-        },
+  //     const res = await axios.post(
+  //       `${BASE_URL}/api/frmPayment/payment-pdf`,
+  //       {
+  //         refno,
+  //         ulbid: Number(ulbId),
+  //       },
+  //       {
+  //         headers: {
+  //           Authorization: `Bearer ${token}`,
+  //         },
+  //       }
+  //     );
+
+  //     const pdfUrl = res?.data?.pdfUrl;
+
+  //     Swal.close();
+
+  //     if (pdfUrl) {
+  //       window.open(pdfUrl, "_blank");
+  //     }
+  //   } catch (error) {
+  //     Swal.close();
+
+  //     Swal.fire({
+  //       // icon: "error",
+  //       title: "Error",
+  //       text:
+  //         error?.response?.data?.message ||
+  //         "Failed to generate PDF.",
+  //     });
+  //   }
+  // };
+
+
+const handlePrint = async (refno) => {
+  try {
+    Swal.fire({
+      title: "Generating PDF...",
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      showConfirmButton: false,
+      didOpen: () => Swal.showLoading(),
+    });
+
+    const payload = {
+      refno: Number(refno),
+      ulbid: Number(ulbId),
+    };
+
+    let res;
+
+    // ULB 1150 - Form 64 PDF API
+    if (Number(ulbId) == 1150) {
+      res = await axios.post(
+        `${BASE_URL}/api/frmPayment/payment-form64`,
+        payload,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }
       );
+    } else {
+      // Existing API for other ULBs
+      res = await axios.post(
+        `${BASE_URL}/api/frmPayment/payment-pdf`,
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+    }
 
-      const pdfUrl = res?.data?.pdfUrl;
+    Swal.close();
 
-      Swal.close();
-
-      if (pdfUrl) {
-        window.open(pdfUrl, "_blank");
-      }
-    } catch (error) {
-      Swal.close();
-
+    if (res?.data?.success && res?.data?.pdfUrl) {
+      window.open(res.data.pdfUrl, "_blank");
+    } else {
       Swal.fire({
-        // icon: "error",
-        title: "Error",
-        text:
-          error?.response?.data?.message ||
-          "Failed to generate PDF.",
+        text: res?.data?.message || "PDF तयार करताना त्रुटी आली.",
+        confirmButtonColor: "#1e3a8a",
       });
     }
-  };
 
+  } catch (error) {
+    Swal.close();
+
+    console.error("PDF Generation Error:", error);
+
+    Swal.fire({
+      text:
+        error?.response?.data?.message ||
+        "Failed to generate PDF.",
+      confirmButtonColor: "#1e3a8a",
+    });
+  }
+};
+
+  
+  
   const headers = [
     "रेफ क्रमांक",
     "व्यवहार क्रमांक",

@@ -8,6 +8,10 @@ router.post("/party-bill-payment", auth(), controller.getPartyBillPayment);
 router.post("/form64", auth(), controller.getForm64Report);
 router.post("/form63", auth(), controller.getForm63Report);
 
+router.post("/generate-form63-pdf", controller.generateForm63PDF );
+
+router.post("/generate-form64-pdf", controller.generateForm64PDF );
+
 module.exports = router;
 // {
 //   "fromDate": "2021-04-01",

@@ -1,0 +1,499 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      body {
+        font-family: "Noto Sans Devanagari", Arial, sans-serif;
+        font-size: 11px;
+        margin: 0;
+        padding: 0;
+        color: #000;
+        line-height: 1.35;
+        background-color: #fff;
+      }
+
+      .page {
+        width: 210mm;
+        min-height: 297mm;
+        padding: 10mm;
+        margin: 0 auto;
+        box-sizing: border-box;
+        page-break-after: always;
+        position: relative;
+        background: #fff;
+      }
+
+      @media print {
+        body { margin: 0; }
+        .page {
+          margin: 0;
+          border: initial;
+          width: initial;
+          min-height: initial;
+          page-break-after: always;
+        }
+      }
+
+      .container {
+        border: 1.5px solid #000;
+        padding: 6px;
+        height: 100%;
+        box-sizing: border-box;
+      }
+
+      .header-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #000;
+}
+
+.logo {
+  width: 90px;
+  border-right: 1px solid #000;
+  text-align: center;
+}
+
+.logo img {
+  width: 70px;
+}
+
+.title-block {
+  flex: 1;
+  text-align: center;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.form {
+  width: 120px;
+  text-align: right;
+  padding-right: 10px;
+}
+
+      /* TOP HEADER TABLE */
+      .header-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 4px;
+      }
+      .header-table td {
+        border: 1px solid #000;
+        padding: 4px;
+        vertical-align: middle;
+      }
+      .logo-cell {
+        width: 15%;
+        text-align: center;
+        font-size: 10px;
+      }
+      .title-cell {
+        width: 70%;
+        text-align: center;
+        font-weight: bold;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      .form-no-cell {
+        width: 15%;
+        text-align: center;
+        font-weight: bold;
+        font-size: 11px;
+      }
+
+      .sub-title-box {
+        text-align: center;
+        font-weight: bold;
+        font-size: 11px;
+        margin-bottom: 2px;
+      }
+
+      .rule-text {
+        text-align: center;
+        font-size: 10px;
+        margin-bottom: 4px;
+      }
+
+      /* SECTION HEADINGS */
+      .section-heading {
+        font-weight: bold;
+        border: 1px solid #000;
+        border-top: none;
+        padding: 2px 6px;
+        margin-top: 0;
+        margin-bottom: 0;
+        background: #fff;
+      }
+
+      /* DATA TABLES */
+      table.data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0;
+        margin-bottom: 0;
+      }
+      table.data-table th, table.data-table td {
+        border: 1px solid #000;
+        padding: 3px 4px;
+        text-align: center;
+        vertical-align: middle;
+      }
+      table.data-table th {
+        font-weight: bold;
+        background-color: #fff;
+      }
+      .text-left { text-align: left; }
+      .text-right { text-align: right; }
+      .label { font-weight: bold; }
+
+      /* PART A TABLE */
+      .part-a-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #000;
+        border-top: none;
+        margin-bottom: 0;
+      }
+      .part-a-table td {
+        border: none;
+        padding: 3px 6px;
+        vertical-align: top;
+      }
+
+      /* DEDUCTION SECTION LAYOUT */
+      .deduction-container {
+        display: flex;
+        width: 100%;
+        border: 1px solid #000;
+        border-top: none;
+        box-sizing: border-box;
+      }
+      .deduction-left {
+        width: 70%;
+        border-right: 1px solid #000;
+      }
+      .deduction-right {
+        width: 30%;
+        display: flex;
+        flex-direction: column;
+      }
+      .deduction-box-top {
+        padding: 5px 6px;
+        border-bottom: 1px solid #000;
+      }
+      .deduction-box-bottom {
+        padding: 5px 6px;
+      }
+
+      /* PART C TABLE */
+      .part-c-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #000;
+        border-top: none;
+        margin-bottom: 4px;
+        font-size: 10px;
+      }
+      .part-c-table td {
+        border: none;
+        padding: 3px 6px;
+      }
+
+      .signature-line {
+        display: inline-block;
+        width: 200px;
+        border-top: 1px solid #000;
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 2px;
+        font-weight: bold;
+      }
+
+      /* PAGE 2 BLOCK STRUCTURES */
+      .block-box {
+        border: 1px solid #000;
+        margin-bottom: 4px;
+        padding: 5px 8px;
+      }
+      .right-sig {
+        text-align: right;
+        margin-top: 10px;
+      }
+      .right-sig .sig-line {
+        display: inline-block;
+        width: 220px;
+        border-top: 1px solid #000;
+        text-align: center;
+        padding-top: 2px;
+        font-weight: bold;
+      }
+
+      .block-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #000;
+        margin-bottom: 4px;
+      }
+      .block-table td {
+        border: 1px solid #000;
+        padding: 5px;
+        vertical-align: top;
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ================= PAGE 1 ================= -->
+    <div class="page">
+      <div class="container">
+        <!-- HEADER -->
+
+         <div class="top-header-box">
+      <div class="header-row">
+        <div class="logo">
+          <img src="{{logo}}" alt="Corporation Logo" />
+        </div>
+
+        <div class="title-block">
+          <div class="title">{{corporationName}}</div>
+          <div>लेखा विभाग</div>
+        </div>
+
+        <td class="empty-cell"></td>
+      </div>
+    </div>
+<div class="sub-title-box">नमुना क्रमांक ६४</div>
+        <div class="rule-text">(नियम क्रमांक १४७ ते १५६, १८१, २०८, २७०, ४६७, ४७५ पहा)</div>
+        <div class="sub-title-box">कामे व पुरवठा यांकरिता प्रदान प्रमाणक</div>
+
+        <!-- भाग क -->
+        <div class="section-heading">भाग क</div>
+        <table class="part-a-table">
+          <tr>
+            <td style="width: 70%;"><span class="label">विभागाचे नाव :</span> {{department}}</td>
+            <td><span class="label">दिनांक :</span> {{date}}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="label">आवक देयक क्रमांक :</span> {{workOrderNo}}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="label">देयक तपशील (प्रथम / चालू/अंतिम) :</span> {{billType}}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="label">अदात्याचे नाव :</span> {{partyName}}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="label">कार्यादेश क्रमांक :</span> {{voucherNo}} </td>
+          </tr>
+        </table>
+
+        <!-- भाग ख -->
+        <div class="section-heading">भाग ख</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>अनु क्रमांक</th>
+              <th>लेखा संकेतांक</th>
+              <th>कामाचे तपशील / वर्णन</th>
+              <th>संख्या</th>
+              <th>दर</th>
+              <th>युनिट</th>
+              <th>रक्कम रुपये</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each items}}
+            <tr>
+              <td>{{sr}}</td>
+              <td>{{code}}</td>
+              <td class="text-left">{{name}}</td>
+              <td>{{quantity}}</td>
+              <td>{{rate}}</td>
+              <td>{{unit}}</td>
+              <td class="text-right">{{total}}</td>
+            </tr>
+            {{/each}}
+            <tr>
+              <td colspan="6" class="text-right label">एकूण</td>
+              <td class="text-right label">{{grandTotal}}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- वजाती व वसुली -->
+        <div class="section-heading">वजाती व वसुली</div>
+        <div class="deduction-container">
+          <div class="deduction-left">
+            <table style="width:100%; border-collapse:collapse;">
+              <tr>
+                <th style="border-bottom:1px solid #000; border-right:1px solid #000; padding:3px; text-align:center;">लेखा संकेतांक</th>
+                <th style="border-bottom:1px solid #000; border-right:1px solid #000; padding:3px; text-align:center;">तपशील</th>
+                <th style="border-bottom:1px solid #000; padding:3px; text-align:center;">रक्कम रुपये</th>
+              </tr>
+              {{#each deductions}}
+              <tr>
+                <td style="border-right:1px solid #000; border-bottom:1px solid #000; padding:3px; text-align:center;">{{code}}</td>
+                <td style="border-right:1px solid #000; border-bottom:1px solid #000; padding:3px;" class="text-left">{{name}}</td>
+                <td style="border-bottom:1px solid #000; padding:3px;" class="text-right">{{amount}}</td>
+              </tr>
+              {{/each}}
+              <tr>
+                <td colspan="2" style="border-right:1px solid #000; padding:3px;" class="text-right label">एकूण</td>
+                <td style="padding:3px;" class="text-right label">{{totalDeduction}}</td>
+              </tr>
+            </table>
+          </div>
+          <div class="deduction-right">
+            <div class="deduction-box-top">
+              <span class="label">एकूण वजाती व वसुली :</span>
+              <div class="text-right" style="margin-top:2px; font-weight:bold;">{{totalDeduction}}</div>
+            </div>
+            <div class="deduction-box-bottom">
+              <span class="label">निव्वळ देय रक्कम रुपये (अंकात) र</span>
+              <div class="text-right" style="margin-top:2px; font-weight:bold;">{{netTotal}}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin: 4px 0;"><span class="label">निव्वळ देय रक्कम रु. (अक्षरात) :</span> {{amountInWords}}</div>
+
+        <!-- भाग ग -->
+        <div class="section-heading">भाग ग</div>
+        <table class="part-c-table">
+          <tr>
+            <td style="width: 50%;"><span class="label">अर्थसंकल्पीय तरतूद :</span> {{budgetProvision}}</td>
+            <td><span class="label">अर्थसंकल्पीय संकेतांक :</span> {{budgetCode}}</td>
+          </tr>
+          <tr>
+            <td><span class="label">आतापर्यंत देण्यात आलेली देयके :</span> {{previousBills}}</td>
+            <td><span class="label">चालू देय रक्कम रु :</span> {{grandTotal}}</td>
+          </tr>
+          <tr>
+            <td><span class="label">या देयकासह एकूण खर्च :</span> {{totalExpenditure}}</td>
+            <td><span class="label">शिल्लक :</span> {{balance}}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="label">मोजमाप/ साठा पुस्तकाचा संदर्भ क्रमांक :</span> {{measurementBookRef}} </td>
+             <td><span class="label">पुस्तक क्रमांक :</span> {{bookNo}}</td>
+          </tr>
+        </table>
+
+        <div style="font-size: 10px; margin-bottom: 4px;">
+          मी मागणीची तपासणी केली ती अचूक असल्याचे आढळून आले.<br>
+          प्रमाणित करतो कि, या देयकामध्ये दर्शविलेले दर व संख्या अचूक आहेत आणि प्राप्त झालेले साहित्य, वस्तू विनिर्देशानुसार आहेत आणि चांगल्या दर्जाची आहेत आणि चांगल्या स्थितीत आहेत.
+        </div>
+
+        <table style="width:100%; margin-top:2px; font-size:11px;">
+          <tr>
+            <td style="width: 60%; vertical-align: bottom;">
+              <span class="label">रु. {{netTotal}}</span> &nbsp;&nbsp; <span class="label">(अक्षरात)</span> {{amountInWords}}<br><br>
+              याकरिता प्रदान संमत केले.
+            </td>
+            <td style="width: 40%; text-align: right; vertical-align: bottom;">
+              <div class="signature-line">विभाग प्रमुखाची सही</div>
+            </td>
+          </tr>
+        </table>
+
+      </div>
+    </div>
+
+
+    <!-- ================= PAGE 2 ================= -->
+    <div class="page">
+      <div class="container">
+
+        <!-- Block 1 -->
+        <div class="block-box">
+          <div>अंतर्गत लेखापरीक्षकाकडे सादर करण्यात आले.<br>
+          मी याद्वारे प्रमाणित करतो कि, या प्रमाणकामध्ये नोंद केलेले सर्व तपशील अचूक आहेत.<br>
+          पडताळणी केली व अचूक असल्याचे आढळून आले.</div>
+          <div class="right-sig">
+            <div class="sig-line">अंतर्गत लेखापरीक्षकाची सही</div>
+          </div>
+        </div>
+
+        <!-- Block 2 -->
+        <div class="block-box">
+          <div>लेखा विभागाकडे पडताळणीकरिता सादर करण्यात आले.<br>
+          प्राप्त देयकनोंदवहीचा संदर्भ क्रमांक <span style="display:inline-block; width:100px; border-bottom:1px solid #000;">{{registerNo}}</span> अनुक्रमांक <span style="display:inline-block; width:80px; border-bottom:1px solid #000;">{{srNo}}</span> दिनांक <span style="display:inline-block; width:100px; border-bottom:1px solid #000;">{{date}}</span><br>
+          रोखीने / धनादेशाद्वारे <span style="display:inline-block; width:200px; border-bottom:1px solid #000;"></span> दिले.<br>
+          पडताळणी केली व अचूक असल्याचे आढळून आले.</div>
+          <div class="right-sig">
+            <div class="sig-line">लेखाप्रमुखाची सही</div>
+          </div>
+        </div>
+
+        <!-- Block 3 -->
+        <div class="block-box">
+          <div>अंतिम मंजुरीकरिता अध्यक्षाकडे / मुख्याधिकाऱ्यांकडे सादर करण्यात आले.<br>
+          रक्कम रुपये (अक्षरात) {{amountInWords}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; मंजूर करण्यात आलेल्या देयकामध्ये दर्शविल्याप्रमाणे.<br>
+          रु. (अक्षरात) {{amountInWords}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (अंकात) {{netTotal}} दिले.<br>
+          पडताळणी केली व अचूक असल्याचे आढळून आले.</div>
+          <div style="margin-top: 10px; display: flex; justify-content: space-between;">
+            <div><div class="sig-line" style="width:200px;">मुख्याधिकाऱ्यांची सही</div></div>
+            <div><div class="sig-line" style="width:200px;">अध्यक्षाची सही</div></div>
+          </div>
+        </div>
+
+        <!-- Block 4 -->
+        <div class="block-box">
+          <div>लेखापुस्तकामध्ये नोंद घेण्याकरिता लेखा विभागाकडे पुन्हा सादर करण्यात आले.<br>
+          मी याद्वारे प्रमाणित करतो की, देय असणा-या रकमेची नोंद जर्नल प्रमाणक क्रमांक <span style="display:inline-block; width:120px; border-bottom:1px solid #000;"></span> दिनांक <span style="display:inline-block; width:100px; border-bottom:1px solid #000;"></span> द्वारे लेखा पुस्तकामध्ये घेण्यात आली.</div>
+          <div class="right-sig">
+            <div class="sig-line">लेखाप्रमुखाची सही</div>
+          </div>
+        </div>
+
+        <!-- Block 5 -->
+        <table class="block-table">
+          <tr>
+            <td style="width: 60%;">
+              रोख प्रमुखाकडे सादर करण्यात आले.<br>
+              रोखीने/धनादेश क्रमांक <span style="display:inline-block; width:80px; border-bottom:1px solid #000;">700101</span> द्वारे दिनांक <span style="display:inline-block; width:100px; border-bottom:1px solid #000;"></span> रोजी<br>
+              दिले आणि रोकडवही / बँक पुस्तक यामध्ये नोंद केली
+            </td>
+            <td style="width: 40%;">
+              प्रमाणक क्रमांक <span style="display:inline-block; width:90px; border-bottom:1px solid #000;"></span><br>
+              दिनांक <span style="display:inline-block; width:110px; border-bottom:1px solid #000;"></span>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="text-align: right; border:none; padding-top:4px;">
+              <div class="sig-line">लेखाप्रमुखाची सही</div>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Block 6 (Final Receipt Footer) -->
+        <div class="block-box" style="border: 2px solid #000; margin-bottom: 0;">
+          <div style="text-align: center; font-weight: bold; margin-bottom: 4px;">जळगाव शहर महानगरपालिका, जळगाव नगरपरिषद</div>
+          <table style="width:100%; border-collapse:collapse;">
+            <tr>
+              <td style="width: 50%; vertical-align: top; border: none;">
+                रु. {{netTotal}} चे प्रदान प्राप्त झाले<br>
+                रक्कम रु. {{amountInWords}}
+              </td>
+              <td style="width: 50%; text-align: center; vertical-align: left; border: none;">
+                <div style="border: 1px solid #000; display: inline-block; padding: 8px 20px; font-weight: bold;">मुद्रांक</div>
+              </td>
+            </tr>
+          </table>
+          <div style="text-align: right; margin-top: 5px;">
+            <div class="sig-line">प्राप्त करणाऱ्याची सही</div>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-top: 20px; font-weight: bold; text-align: center;">
+            <div>आयुक्त</div>
+            <div>उपायुक्त</div>
+            <div>लेखापाल</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </body>
+</html>

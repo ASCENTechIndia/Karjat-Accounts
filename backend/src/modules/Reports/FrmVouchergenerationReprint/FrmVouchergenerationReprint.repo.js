@@ -3,10 +3,10 @@ const { executeQuery } = require("../../../db/queryExecutor");
 async function getVoucherGenerationReprintRepo(payload) {
   console.log("📤 Repo: Fetch Voucher Generation Reprint", payload);
 
-  const { fromDate, toDate, ulbId } = payload;
+  const { fromDate, toDate, ulbId, billNo } = payload;
 
   const sql = `
-    SELECT
+     SELECT
       prevchno,
       TRUNC(transdate) AS transdate,
       SUM(cramt) AS cramt,
@@ -14,12 +14,17 @@ async function getVoucherGenerationReprintRepo(payload) {
       chqno,
       partyname,
       zoneename,
-      partyid
+      partyid,
+      zoneid, deptname, manualno, systembillno, transno,
+username, drglcode, draccno, cracname, amt,
+cramt, balamt, narration, ulbid, chqdate, chqbookno, bankname,
+paymode, grossamount, voucherdate, userid, gstno
     FROM vw_vchgendtlsrpt
     WHERE TRUNC(transdate)
       BETWEEN TO_DATE(:fromDate,'DD-MM-YYYY')
       AND TO_DATE(:toDate,'DD-MM-YYYY')
       AND ulbid = :ulbId
+      AND systembillno= :billNo
     GROUP BY
       prevchno,
       TRUNC(transdate),
@@ -27,7 +32,11 @@ async function getVoucherGenerationReprintRepo(payload) {
       chqno,
       partyname,
       zoneename,
-      partyid
+      partyid,
+      zoneid, deptname, manualno, systembillno, transno,
+username, drglcode, draccno, cracname, amt,
+cramt, balamt, narration, ulbid, chqdate, chqbookno, bankname,
+paymode, grossamount, voucherdate, userid, gstno
     ORDER BY
       prevchno,
       TRUNC(transdate)
@@ -37,6 +46,7 @@ async function getVoucherGenerationReprintRepo(payload) {
     fromDate,
     toDate,
     ulbId,
+    billNo
   };
 
   const result = await executeQuery(sql, binds);

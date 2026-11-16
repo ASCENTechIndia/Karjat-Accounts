@@ -1,0 +1,602 @@
+
+
+
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      body {
+        font-family: "Noto Sans Devanagari", Arial, sans-serif;
+        font-size: 10px;
+        margin: 0;
+        padding: 12px;
+        color: #000;
+        background: #fff;
+      }
+
+      .page {
+        width: 100%;
+        box-sizing: border-box;
+        page-break-after: always;
+        margin-bottom: 20px;
+      }
+
+      .page:last-child {
+        page-break-after: auto;
+        margin-bottom: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: middle;
+        line-height: 1.35;
+        word-wrap: break-word;
+      }
+
+      .no-top-border {
+        border-top: none !important;
+      }
+
+      .header-table td {
+        border: none;
+        vertical-align: middle;
+        padding: 4px;
+      }
+
+      .header-wrapper {
+        border: 1px solid #000;
+      }
+
+      .logo-cell {
+        width: 15%;
+        text-align: center;
+      }
+
+      .logo-cell img {
+        max-width: 58px;
+        max-height: 58px;
+      }
+
+      .title-cell {
+        width: 70%;
+        text-align: center;
+      }
+
+      .corp-name {
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 3px;
+      }
+
+      .form-no {
+        font-size: 11px;
+        font-weight: bold;
+        margin-bottom: 2px;
+      }
+
+      .form-rule {
+        font-size: 10.5px;
+        font-weight: bold;
+      }
+
+      .banner-row td {
+        padding: 4px 6px;
+        font-weight: bold;
+      }
+
+      .label {
+        font-weight: bold;
+      }
+
+      .right-text {
+        text-align: right;
+      }
+
+      .center-text {
+        text-align: center;
+      }
+
+      .left-text {
+        text-align: left;
+      }
+
+      .main-table th {
+        text-align: center;
+        vertical-align: middle;
+        font-weight: bold;
+        padding: 5px 4px;
+      }
+
+      .col-num-row td {
+        text-align: center;
+        padding: 3px;
+        font-weight: bold;
+        font-size: 10px;
+      }
+
+      .bold-val {
+        font-weight: bold;
+      }
+
+      /* Page 1 Footer Declaration & Sign */
+      .declaration-area {
+        margin-top: 10px;
+        line-height: 1.8;
+        font-weight: bold;
+        font-size: 9.5px;
+      }
+
+      .footer-sign-area {
+        margin-top: 38px;
+        display: flex;
+        justify-content: flex-end;
+        padding-right: 15px;
+      }
+
+      .sig-block-p1 {
+        width: 240px;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      .sig-sub {
+        margin-top: 10px;
+        font-weight: bold;
+        font-size: 9.5px;
+      }
+
+      /* Page 2 Audit Boxes */
+      .page2-box {
+        border: 1px solid #000;
+        padding: 8px 10px;
+        box-sizing: border-box;
+      }
+
+      .page2-box + .page2-box {
+        border-top: none;
+      }
+
+      .p2-text {
+        line-height: 1.9;
+        font-weight: bold;
+        font-size: 9.5px;
+      }
+
+      .p2-sig-right {
+        margin-top: 22px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .p2-sig-line-box {
+        width: 310px;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      .p2-sig-line {
+        border-top: 1px solid #000;
+        padding-top: 4px;
+      }
+
+      .stamp-box {
+        border: 1px solid #000;
+        width: 90px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ================= PAGE 1 ================= -->
+    <div class="page">
+      <!-- Top Header -->
+      <div class="header-wrapper">
+        <table class="header-table">
+          <tr>
+            <td class="logo-cell">
+              {{#if logo}}<img src="{{logo}}" alt="Logo" />{{/if}}
+            </td>
+            <td class="title-cell">
+              <div class="corp-name">{{corporationName}}</div>
+              <div class="form-no">नमुना क्रमांक ६४</div>
+              <div class="form-rule">(नियम क्रमांक १४७ ते १५६,१८१,२०८,२७०,४६७,४७५ पहा)</div>
+            </td>
+            <td class="logo-cell">
+              {{#if rightLogo}}<img src="{{rightLogo}}" alt="Emblem" />{{/if}}
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Title & Part A Banner -->
+      <table>
+        <tr class="banner-row">
+          <td class="no-top-border">
+            <div class="center-text" style="font-size: 11px;">कामे आणि पुरवठा यांकरिता प्रदान प्रमाणक</div>
+            <div class="left-text" style="margin-top: 2px;">भाग क</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Part A Details Table -->
+      <table>
+        <colgroup>
+          <col style="width: 18%" />
+          <col style="width: 41%" />
+          <col style="width: 16%" />
+          <col style="width: 25%" />
+        </colgroup>
+        <tr>
+          <td class="label no-top-border">प्रमाणक क्रमांक</td>
+          <td class="bold-val no-top-border">{{voucherNo}}</td>
+          <td class="label no-top-border">दिनांक</td>
+          <td class="bold-val no-top-border">{{date}}</td>
+        </tr>
+        <tr>
+          <td class="label">विभागाचे नाव</td>
+          <td class="bold-val">{{department}}</td>
+          <td colspan="2" class="label center-text">देयक तपशील</td>
+        </tr>
+        <tr>
+          <td class="label">आवक देयक क्रमांक</td>
+          <td class="bold-val">{{inwardBillNo}}</td>
+          <td class="label">प्रथम</td>
+          <td class="bold-val">{{billDetailsFirst}}</td>
+        </tr>
+        <tr>
+          <td class="label">अदात्याचे नाव</td>
+          <td class="bold-val">{{partyName}}</td>
+          <td class="label">चालू</td>
+          <td class="bold-val">{{billDetailsRunning}}</td>
+        </tr>
+        <tr>
+          <td class="label">कार्यदेश क्रमांक</td>
+          <td class="bold-val">{{workOrderNo}}</td>
+          <td class="label">अंतिम</td>
+          <td class="bold-val">{{billDetailsFinal}}</td>
+        </tr>
+        <tr>
+          <td class="label">विवरण</td>
+          <td colspan="3" class="bold-val">{{narration}}</td>
+        </tr>
+        <tr>
+          <td colspan="4" class="label">भाग ख</td>
+        </tr>
+      </table>
+
+      <!-- Part B Main Items Table -->
+      <table class="main-table">
+        <colgroup>
+          <col style="width: 11%" />
+          <col style="width: 27%" />
+          <col style="width: 10%" />
+          <col style="width: 7%" />
+          <col style="width: 9%" />
+          <col style="width: 22%" />
+          <col style="width: 14%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="no-top-border">अनुक्रमांक</th>
+            <th class="no-top-border">कामाचे तपशील/ वर्णन</th>
+            <th class="no-top-border">संख्या</th>
+            <th class="no-top-border">दर</th>
+            <th class="no-top-border">युनिट</th>
+            <th class="no-top-border">लेखा संकेतांक</th>
+            <th class="no-top-border">रक्कम रुपये</th>
+          </tr>
+          <tr class="col-num-row">
+            <td>१</td>
+            <td>२</td>
+            <td>३</td>
+            <td>४</td>
+            <td>५</td>
+            <td>६</td>
+            <td>७</td>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each items}}
+          <tr>
+            <td class="center-text bold-val" style="font-size: 11px;">{{index}}</td>
+            <td class="bold-val" style="font-size: 11px;">{{name}}</td>
+            <td class="center-text bold-val">{{qty}}</td>
+            <td class="right-text bold-val">{{rate}}</td>
+            <td class="center-text bold-val">{{unit}}</td>
+            <td class="bold-val" style="font-size: 11px;">{{code}}</td>
+            <td class="right-text bold-val" style="font-size: 11px;">{{total}}</td>
+          </tr>
+          {{/each}}
+          <tr>
+            <td colspan="6" class="label left-text" style="font-size: 11px;">एकूण स्थूल रक्कम</td>
+            <td class="right-text bold-val" style="font-size: 11px;">{{grandTotal}}</td>
+          </tr>
+          <tr>
+            <td colspan="7" class="label left-text">वजाती आणि वसुली</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Deductions Sub-table (Left Aligned 65% Width) -->
+      <table style="width: 65%;">
+        <colgroup>
+          <col style="width: 34%" />
+          <col style="width: 35%" />
+          <col style="width: 31%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="no-top-border center-text">तपशील</th>
+            <th class="no-top-border center-text">लेखा संकेतांक</th>
+            <th class="no-top-border center-text">रक्कम रुपये</th>
+          </tr>
+          <tr class="col-num-row">
+            <td>१</td>
+            <td>२</td>
+            <td>३</td>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each deductions}}
+          <tr>
+            <td class="bold-val">{{name}}</td>
+            <td class="bold-val">{{code}}</td>
+            <td class="right-text bold-val">{{amount}}</td>
+          </tr>
+          {{else}}
+          <tr>
+            <td style="height: 14px;"></td>
+            <td></td>
+            <td></td>
+          </tr>
+          {{/each}}
+          <tr>
+            <td colspan="2" class="label right-text">एकूण</td>
+            <td class="right-text bold-val">{{totalDeductionDisplay}}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Net Payable Summary (Right Aligned 55% Width) -->
+      <table style="width: 55%; margin-left: auto;">
+        <colgroup>
+          <col style="width: 65%" />
+          <col style="width: 35%" />
+        </colgroup>
+        <tr>
+          <td class="label center-text">एकूण वजाती व वसुली</td>
+          <td class="right-text bold-val">{{totalDeduction}}</td>
+        </tr>
+        <tr>
+          <td class="label center-text">निव्वळ देय रक्कम रुपये</td>
+          <td class="right-text bold-val">{{netTotal}}</td>
+        </tr>
+      </table>
+
+      <!-- Net Total in Words & Part C Header -->
+      <table>
+        <colgroup>
+          <col style="width: 18%" />
+          <col style="width: 82%" />
+        </colgroup>
+        <tr>
+          <td class="label">निव्वळ देय रक्कम रु.</td>
+          <td class="bold-val">{{netTotalWords}}</td>
+        </tr>
+        <tr>
+          <td class="label">रक्कम (अंकात) रु.</td>
+          <td class="bold-val">{{netTotal}}</td>
+        </tr>
+        <tr>
+          <td colspan="2" class="label">भाग ग</td>
+        </tr>
+      </table>
+
+      <!-- Part C Budget Table -->
+      <table class="main-table">
+        <colgroup>
+          <col style="width: 14%" />
+          <col style="width: 14%" />
+          <col style="width: 14%" />
+          <col style="width: 12%" />
+          <col style="width: 13%" />
+          <col style="width: 11%" />
+          <col style="width: 11%" />
+          <col style="width: 11%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="no-top-border">अर्थसंकल्पीय संकेतांक</th>
+            <th class="no-top-border">अर्थसंकल्पीय तरतूद</th>
+            <th class="no-top-border">आतापर्यंत देण्यात आलेली देयके</th>
+            <th class="no-top-border">चालू देय रक्कम रु.</th>
+            <th class="no-top-border">या देयकासह एकूण खर्च</th>
+            <th class="no-top-border">शिल्लक</th>
+            <th class="no-top-border">मोजमाप पुस्तक संदर्भ क्रमांक</th>
+            <th class="no-top-border">साठा पुस्तक संदर्भ क्रमांक</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each budgetItems}}
+          <tr>
+            <td class="bold-val">{{budgetCode}}<br />{{budgetName}}</td>
+            <td class="right-text bold-val">{{budgetProvision}}</td>
+            <td class="right-text bold-val">{{previousPaid}}</td>
+            <td class="right-text bold-val">{{currentPaid}}</td>
+            <td class="right-text bold-val">{{totalExpense}}</td>
+            <td class="right-text bold-val">{{balance}}</td>
+            <td class="center-text bold-val">{{mbRefNo}}</td>
+            <td class="center-text bold-val">{{stockRefNo}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+
+      <!-- Bottom Certification & HOD Signature -->
+      <div class="declaration-area">
+        मी मागणीची तपासणी केली ती अचूक असल्याचे आढळून आले.<br />
+        प्रमाणित करतो कि, या देयकामध्ये दर्शविलेले दर आणि संख्या अचूक आहेत आणि प्राप्त झालेले साहित्य, वस्तू विनिर्देशानुसार आहेत आणि चांगल्या दर्जाची आहेत आणि चांगल्या स्थितीत आहेत.<br /><br />
+        रु.{{netTotal}}(अक्षरात){{netTotalWords}}करिता प्रदान संमत केले.
+      </div>
+
+      <div class="footer-sign-area">
+        <div class="sig-block-p1">
+          <div>विभाग प्रमुखाची सही</div>
+          <div class="sig-sub">(नाव / पदनाम / विभाग प्रमुखाचा संकेतांक)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PAGE 2 ================= -->
+    <div class="page">
+      <!-- Box 1: Internal Auditor -->
+      <div class="page2-box">
+        <div class="p2-text">
+          अंतर्गत लेखापरीक्षकाकडे सादर करण्यात आले<br />
+          मी याद्वारे प्रमाणित करतो की, या प्रमाणकामध्ये नोंद केलेले सर्व तपशील अचूक आहेत.<br />
+          पडताळणी केली आणि अचूक असल्याचे आढळून आले.
+        </div>
+        <div class="p2-sig-right">
+          <div class="p2-sig-line-box">
+            <div class="p2-sig-line">अंतर्गत लेखापरीक्षकाची सही</div>
+            <div class="sig-sub">(अंतर्गत लेखापरीक्षकाचे नाव / पदनाम / संकेतांक)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 2: Accounts Department Verification -->
+      <div class="page2-box">
+        <div class="p2-text">
+          लेखा विभागाकडे पडताळणी करिता सादर करण्यात आले.<br />
+          प्राप्त देयकनोंदवहीचा संदर्भ अनुक्रमांक : {{auditRefNo}} दिनांक : {{auditDate}}<br />
+          {{paymentMode}}द्वारे दिले.<br />
+          पडताळणी केली आणि अचूक असल्याचे आढळून आले.
+        </div>
+        <div class="p2-sig-right">
+          <div class="p2-sig-line-box">
+            <div class="p2-sig-line">लेखापालाची सही</div>
+            <div class="sig-sub">(अंतर्गत लेखापरीक्षकाचे नाव / पदनाम / संकेतांक)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 3: Final Approval (Top-Right Date Cell + Body) -->
+      <div class="page2-box" style="padding: 0;">
+        <table>
+          <colgroup>
+            <col style="width: 68%" />
+            <col style="width: 7%" />
+            <col style="width: 25%" />
+          </colgroup>
+          <tr>
+            <td style="border: none;"></td>
+            <td style="border-top: none; border-bottom: 1px solid #000; border-left: none; border-right: 1px solid #000; text-align: right; font-weight: bold;">दिनांक</td>
+            <td style="border: none; border-bottom: 1px solid #000; font-weight: bold;">{{approvalDate}}</td>
+          </tr>
+        </table>
+        <div style="padding: 6px 10px 10px 10px;">
+          <div class="p2-text">
+            अंतिम मंजुरीकरिता अध्यक्षांकडे सादर करण्यात आले.<br />
+            देयकामध्ये दर्शविल्याप्रमाणे रक्कम रुपये (अक्षरात) {{netTotalWords}} मंजूर करण्यात येत आहे.<br />
+            रु. (अक्षरात). {{netTotalWords}}(अंकात) {{netTotal}} प्रदान करावे.
+          </div>
+          <div style="margin-top: 32px; display: flex; justify-content: space-between;">
+            <div style="width: 190px; font-weight: bold;">
+              <div class="p2-sig-line">मुख्याधिकाऱ्यांचे नाव व सही.</div>
+            </div>
+            <div style="width: 260px; font-weight: bold;">
+              <div class="p2-sig-line">अध्यक्षांचे नाव व सही.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 4: Journal Entry -->
+      <div class="page2-box">
+        <div class="p2-text">
+          लेखापुस्तकामध्ये नोंद घेण्याकरिता लेखा विभागाकडे पुन्हा सादर करण्यात आले<br />
+          मी याद्वारे प्रमाणित करतो की, देय असणाऱ्या रकमेची जर्नल प्रमाणक क्रमांक :{{journalNo}} दिनांक: {{journalDate}}<br />
+          द्वारे लेखा पुस्तकामध्ये घेण्यात आली.
+        </div>
+        <div class="p2-sig-right">
+          <div class="p2-sig-line-box">
+            <div class="p2-sig-line">लेखाप्रमुखाची सही</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 5: Cash Section & Voucher Info Box -->
+      <div class="page2-box" style="padding-top: 0; padding-right: 0;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div class="p2-text" style="padding-top: 6px;">
+            रोख प्रमुखाकडे सादर करण्यात आले<br />
+            {{paymentMode}} क्रमांक {{chequeNo}} द्वारे दिनांक :{{chequeDate}}<br />
+            रोजी दिले आणि रोकडवही / बँक पुस्तक यामध्ये नोंद केली.
+          </div>
+          <table style="width: 36%; margin-left: auto;">
+            <colgroup>
+              <col style="width: 40%" />
+              <col style="width: 60%" />
+            </colgroup>
+            <tr>
+              <td class="label center-text" style="border-top: none;">प्रमाणक क्रमांक</td>
+              <td class="bold-val center-text" style="border-top: none; border-right: none;">{{voucherNo}}</td>
+            </tr>
+            <tr>
+              <td class="label center-text">दिनांक</td>
+              <td class="bold-val center-text" style="border-right: none;">{{date}}</td>
+            </tr>
+          </table>
+        </div>
+        <div class="p2-sig-right" style="padding-right: 10px; margin-top: 30px;">
+          <div class="p2-sig-line-box">
+            <div class="p2-sig-line">रोखपालाची सही</div>
+            <div class="sig-sub">(रोखपालाचे नाव / पदनाम / संकेतांक)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 6: Acknowledgement Receipt & QR Code -->
+      <div class="page2-box" style="padding-bottom: 18px;">
+        <div class="center-text bold-val" style="margin-bottom: 16px;">
+          नगरपरिषदेचे नाव : {{corporationName}}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 0 6px;">
+          <div class="p2-text">
+            रु. {{netTotalWords}} चे प्रदान प्राप्त झाले<br />
+            रक्कम रु.{{netTotal}}
+          </div>
+          <div style="padding-right: 65px; padding-top: 12px;">
+            <div class="stamp-box">मुद्रांक</div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; padding: 0 6px;">
+          <div style="padding-left: 20px;">
+            {{#if qrCode}}
+            <img src="{{qrCode}}" alt="QR Code" style="width: 55px; height: 55px;" />
+            {{/if}}
+          </div>
+          <div class="p2-sig-line-box">
+            <div class="p2-sig-line">प्राप्त करणाऱ्याची सही</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

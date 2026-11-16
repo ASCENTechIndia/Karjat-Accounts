@@ -6,6 +6,7 @@ const service = require("./frmPayment.service");
 const { generatePaymentPDF } = require("../../../utils/pdfHelper/paymentPDF");
 const { getCorporationService } = require("../../MenuAccess/MenuAccess.service");
 const path = require("path");
+const { generatePaymentPDFV2 } = require("../../../utils/pdfHelper/Form64DirectpaymentPDFHelper");
 
 exports.getFrmPayment = asyncHandler(async (req, res) => {
   console.log("📥 Request Body:", req.body);
@@ -289,4 +290,45 @@ exports.getGLListByTransactionType = asyncHandler(async (req, res) => {
   const data = await service.getGLListByTransactionTypeService(payload);
 
   return ok(res, data, "GL list fetched successfully");
+});
+
+
+exports.getPaymentPDFForm64 = asyncHandler(async (req, res) => {
+  console.log("📥 Payment PDF Form64 Request Body:", req.body);
+
+  const { refno, ulbid } = req.body;
+
+  if (!refno) throw new AppError("refno is required", 400);
+  if (!ulbid) throw new AppError("ulbid is required", 400);
+
+  const result = await service.getPaymentDetailsServicePDF({ refno, ulbid });
+
+  // ✅ service returns rows array directly
+  const rows = Array.isArray(result) ? result : (result?.data ?? result?.rows ?? []);
+
+  console.log("🔍 rows length:", rows.length);
+  console.log("🔍 first row:", rows[0]);
+
+  if (!rows.length) {
+    throw new AppError("No records found for given refno", 404);
+  }
+
+  const corpInfo = await getCorporationService({ ulbId: ulbid });
+
+  const pdf = await generatePaymentPDFV2({
+    rows,
+    corporationName: corpInfo.ABC_MUNICIPAL_TEXT || "",
+    corporationLogo: corpInfo.ULBLOGO || "",
+    ulbId: ulbid,
+    refno,
+  });
+
+  const baseUrl = `${req.protocol}://${req.get("host")}`;
+
+  return res.json({
+    success: true,
+    fileName: pdf.fileName,
+    pdfUrl: `${baseUrl}/pdf/${path.basename(pdf.filePath)}`,
+    data: rows,
+  });
 });

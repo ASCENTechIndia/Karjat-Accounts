@@ -164,44 +164,56 @@ const RptPartyBillPayment = () => {
     }
   };
   
-  const handlePrintPDF = async (transNo, type = "63") => {
-    try {
-      const loader = Swal.fire({
-        title: "Generating PDF...",
-        allowOutsideClick: false,
-        showConfirmButton: false,
-        didOpen: () => Swal.showLoading(),
-      });
+ 
+const handlePrintPDF = async (transNo, type = "63") => {
+  try {
+    Swal.fire({
+      title: "Generating PDF...",
+      allowOutsideClick: false,
+      showConfirmButton: false,
+      didOpen: () => Swal.showLoading(),
+    });
 
-      const res = await axios.post(
-        `${BASE_URL}/api/FrmVoucherPreparreprint/voucher-details-pdf`,
-        {
-          refNo: Number(transNo),
-          corp_id: Number(ulbId),
-          formType: type,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
+    const endpoint =
+      type === "63"
+        ? `${BASE_URL}/api/RptPartyBillPayment/generate-form63-pdf`
+        : `${BASE_URL}/api/RptPartyBillPayment/generate-form64-pdf`;
+
+    const payload = {
+      refNo: Number(transNo),
+      ulbId: Number(ulbId),
+    };
+
+    const res = await axios.post(endpoint, payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    Swal.close();
+
+    if (res?.data?.success && res?.data?.pdfUrl) {
+      window.open(res.data.pdfUrl, "_blank");
+    } else {
+      throw new Error(
+        res?.data?.message || "PDF generation failed"
       );
-
-      loader.close();
-
-      if (res?.data?.success && res?.data?.pdfUrl) {
-        window.open(res.data.pdfUrl, "_blank");
-      } else {
-        throw new Error("PDF generation failed");
-      }
-    } catch (error) {
-      console.error("PDF Error:", error);
-      Swal.fire({
-        text: error.response?.data?.message || "PDF तयार करताना त्रुटी आली.",
-        confirmButtonColor: "#1e3a8a",
-      });
     }
-  };
+  } catch (error) {
+    Swal.close();
+
+    console.error(`Form ${type} PDF Error:`, error);
+
+    Swal.fire({
+      text:
+        error.response?.data?.message ||
+        error.message ||
+        "PDF तयार करताना त्रुटी आली.",
+      confirmButtonColor: "#1e3a8a",
+    });
+  }
+};
+
 
   const handleSubmit = async () => {
     if (isCheck && !party) {

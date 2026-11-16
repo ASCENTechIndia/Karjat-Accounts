@@ -9,4 +9,6 @@ const controller = require("./FrmVouchergenerationReprint.controller");
 router.post("/reprint", auth(), controller.getVoucherGenerationReprint);
 router.post("/voucher-generation-print", auth(), controller.getVoucherGenerationPrint);
 
+router.post("/reprint-pdf",  controller.getVoucherGenerationReprintPDF);
+
 module.exports = router;

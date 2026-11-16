@@ -11,6 +11,7 @@ const path = require("path");
 const { getCorporationService } = require("../../MenuAccess/MenuAccess.service");
 
 const { generateVoucherGenerationPrintPDF } = require("../../../utils/pdfHelper/VoucherGenerationPrintPDF");
+const { generateVoucherGenerationReprintPDF } = require("../../../utils/pdfHelper/Form64BillDeyakPDFHelper");
 
 exports.getVoucherGenerationReprint = asyncHandler(async (req, res) => {
   console.log("📥 Request Body:", req.body);
@@ -91,5 +92,73 @@ exports.getVoucherGenerationPrint = asyncHandler(async (req, res) => {
     pdfUrl: `${baseUrl}/pdf/${path.basename(pdf.filePath)}`,
 
     data: result.data,
+  });
+});
+
+
+exports.getVoucherGenerationReprintPDF = asyncHandler(async (req, res) => {
+  console.log("📥 Reprint PDF Request Body:", req.body);
+
+  const { fromDate, toDate, ulbId, billNo } = req.body;
+
+  if (!fromDate) {
+    throw new AppError("fromDate is required", 400);
+  }
+
+  if (!toDate) {
+    throw new AppError("toDate is required", 400);
+  }
+
+  if (!ulbId) {
+    throw new AppError("ulbId is required", 400);
+  }
+
+  const payload = {
+    fromDate,
+    toDate,
+    ulbId,
+    billNo
+  };
+
+  const data = await service.getVoucherGenerationReprintService(payload);
+
+  if (!data.data || !data.data.length) {
+    throw new AppError("No records found", 404);
+  }
+
+  const corpInfo = await getCorporationService({
+    ulbId: payload.ulbId,
+  });
+
+  // Group data by prevchno (voucher number) - each voucher = one page
+  const groupedByVoucher = new Map();
+
+  data.data.forEach((row) => {
+    const key = row.PREVCHNO || row.prevchno;
+
+    if (!groupedByVoucher.has(key)) {
+      groupedByVoucher.set(key, []);
+    }
+
+    groupedByVoucher.get(key).push(row);
+  });
+
+  const vouchers = Array.from(groupedByVoucher.values());
+
+  // PDF GENERATE
+  const pdf = await generateVoucherGenerationReprintPDF({
+    vouchers,
+    corporationName: corpInfo.ABC_MUNICIPAL_TEXT || "",
+    corporationLogo: corpInfo.ULBLOGO || "",
+    ulbId: payload.ulbId,
+  });
+
+  const baseUrl = `${req.protocol}://${req.get("host")}`;
+
+  return res.json({
+    success: true,
+    fileName: pdf.fileName,
+    pdfUrl: `${baseUrl}/pdf/${path.basename(pdf.filePath)}`,
+    data: data.data,
   });
 });

@@ -18,4 +18,6 @@ router.post("/payment-details-view", auth(), controller.getPaymentDetailsView);
 router.post("/save-payment", auth(), controller.savePayment);
 router.post("/payment-pdf", controller.getPaymentPDF);
 router.post("/gl-list-by-transtype",  controller.getGLListByTransactionType);
+
+router.post("/payment-form64",  controller.getPaymentPDFForm64);
 module.exports = router;
