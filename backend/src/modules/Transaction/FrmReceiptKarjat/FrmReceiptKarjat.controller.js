@@ -13,13 +13,17 @@ const getReceiptTypes = asyncHandler(async (req, res) => {
 });
 
 const getReceiptAccounts = asyncHandler(async (req, res) => {
-  const { recTypeId } = req.body;
+  const { recTypeId,ulbId } = req.body;
+
+  if (!ulbId) {
+    return res.status(400).json({ success: false, message: "ulbId is required" });
+  }
 
   if (!recTypeId) {
     return res.status(400).json({ success: false, message: "recTypeId is required" });
   }
 
-  const response = await service.getReceiptAccountsService(recTypeId);
+  const response = await service.getReceiptAccountsService(recTypeId, ulbId);
   res.json(response);
 });
 

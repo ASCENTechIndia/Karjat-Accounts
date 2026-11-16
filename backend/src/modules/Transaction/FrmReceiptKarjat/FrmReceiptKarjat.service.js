@@ -10,8 +10,8 @@ const getReceiptTypesService = async (ulbId) => {
   };
 };
 
-const getReceiptAccountsService = async (recTypeId) => {
-  const data = await repo.getReceiptAccounts(recTypeId);
+const getReceiptAccountsService = async (recTypeId, ulbId) => {
+  const data = await repo.getReceiptAccounts(recTypeId, ulbId);
 
   return {
     success: true,

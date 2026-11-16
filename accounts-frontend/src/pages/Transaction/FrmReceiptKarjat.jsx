@@ -34,8 +34,10 @@ const receiptSchema = z.object({
     .string()
     .trim()
     .refine(
-      (val) => val === "" || /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(val),
-      { message: "कृपया वैध ईमेल आयडी प्रविष्ट करा (उदा. name@example.com)" }
+      (val) =>
+        val === "" ||
+        /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(val),
+      { message: "कृपया वैध ईमेल आयडी प्रविष्ट करा (उदा. name@example.com)" },
     ),
 });
 
@@ -61,9 +63,10 @@ const FrmReceiptKarjat = () => {
   const [bankAccounts, setBankAccounts] = useState([]);
   const [ledgerOptions, setLedgerOptions] = useState([]);
   const [ledgerLoading, setLedgerLoading] = useState(false);
+   const [departments, setDepartments] = useState([]);
   const [entryHeadList, setEntryHeadList] = useState([]);
   const [tableData, setTableData] = useState([
-    { subLedger: "", headName: "", amount: "" }
+    { subLedger: "", headName: "", amount: "" },
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -71,14 +74,17 @@ const FrmReceiptKarjat = () => {
 
   const fetchZones = async () => {
     try {
-      const res = await axios.post(`${BASE_URL}/api/Receipt/zones`, {
-        corp_id: ulbId,
-      },
+      const res = await axios.post(
+        `${BASE_URL}/api/Receipt/zones`,
+        {
+          corp_id: ulbId,
+        },
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        });
+        },
+      );
       setZones(res.data.data || []);
     } catch (err) {
       console.error("Zone API Error:", err);
@@ -88,18 +94,18 @@ const FrmReceiptKarjat = () => {
   const fetchReceiptTypes = async () => {
     try {
       const res = await axios.post(
-        `${BASE_URL}/api/FrmReceiptKarjat/receipt-types`, 
+        `${BASE_URL}/api/FrmReceiptKarjat/receipt-types`,
         { ulbId: Number(ulbId) },
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       console.log("Response Receipt Type: ", res);
-      
-      setReceiptTypes(res.data?.data?.rows || []); 
+
+      setReceiptTypes(res.data?.data?.rows || []);
     } catch (err) {
       console.error("Receipt Types API Error:", err);
     }
@@ -107,23 +113,20 @@ const FrmReceiptKarjat = () => {
 
   const fetchBanks = async () => {
     try {
-      const res = await axios.get(
-        `${BASE_URL}/api/FrmParty/bank`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await axios.get(`${BASE_URL}/api/FrmParty/bank`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       console.log("Response Banks: ", res);
-      
+
       const formattedBanks = (res.data?.data?.list || []).map((bank) => ({
         value: bank.VALUE.toString(),
-        label: bank.LABEL
+        label: bank.LABEL,
       }));
 
-      setBanks(formattedBanks); 
+      setBanks(formattedBanks);
     } catch (err) {
       console.error("Bank API Error:", err);
     }
@@ -134,17 +137,17 @@ const FrmReceiptKarjat = () => {
       setLedgerLoading(true);
       const res = await axios.post(
         `${BASE_URL}/api/FrmReceiptKarjat/receipt-accounts`,
-        { recTypeId: Number(recTypeId) },
+        { recTypeId: Number(recTypeId), ulbId: Number(ulbId) },
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       const formatted = (res.data?.data?.rows || []).map((item) => ({
         // value: item.NUM_RECACCCONFIG_ACCNO?.toString() || "",
-        value: `${item.NUM_RECACCCONFIG_ACCNO}-${item.ACCOUNTSEARCHNAME}`, 
+        value: `${item.NUM_RECACCCONFIG_ACCNO}-${item.ACCOUNTSEARCHNAME}`,
         label: item.ACCOUNTSEARCHNAME || "",
         accno: item.NUM_RECACCCONFIG_ACCNO?.toString() || "",
       }));
@@ -168,7 +171,7 @@ const FrmReceiptKarjat = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       console.log("bank account res: ", res);
@@ -184,6 +187,22 @@ const FrmReceiptKarjat = () => {
       setLedgerOptions([]);
     } finally {
       setLedgerLoading(false);
+    }
+  };
+
+  const fetchDepartments = async () => {
+    try {
+      const res = await axios.post(`${BASE_URL}/api/Receipt/departments`, {
+        ulbid: ulbId,
+      },
+        {
+          headers: {
+            Authorization: `Bearer ${user.token}`,
+          },
+        });
+      setDepartments(res.data.data || []);
+    } catch (err) {
+      console.error("Department API Error:", err);
     }
   };
 
@@ -209,11 +228,7 @@ const FrmReceiptKarjat = () => {
       });
 
       try {
-        await Promise.all([
-          fetchZones(),
-          fetchReceiptTypes(),
-          fetchBanks(),
-        ]);
+        await Promise.all([fetchZones(), fetchReceiptTypes(), fetchBanks(), fetchDepartments()]);
       } catch (err) {
         console.error("Error loading initial data:", err);
         Swal.fire({
@@ -241,7 +256,7 @@ const FrmReceiptKarjat = () => {
     // const isDuplicate = savedRows.some(
     //   (row) => row.subLedger === values.subLedger
     // );
-    
+
     // if (isDuplicate) {
     //   Swal.fire({
     //     text: "हा सब-लेजर आधीच यादीत आहे",
@@ -251,7 +266,7 @@ const FrmReceiptKarjat = () => {
     // }
 
     const selectedHead = ledgerOptions.find(
-      (h) => h.value === values.subLedger
+      (h) => h.value === values.subLedger,
     );
 
     const newSavedRow = {
@@ -263,7 +278,11 @@ const FrmReceiptKarjat = () => {
 
     setTableData((prev) => {
       const currentSavedRows = prev.slice(0, -1);
-      return [...currentSavedRows, newSavedRow, { subLedger: "", headName: "", amount: "" }];
+      return [
+        ...currentSavedRows,
+        newSavedRow,
+        { subLedger: "", headName: "", amount: "" },
+      ];
     });
 
     setFieldValue("subLedger", "");
@@ -271,7 +290,7 @@ const FrmReceiptKarjat = () => {
   };
 
   const handleDeleteRow = (index) => {
-    if (index === tableData.length - 1) return; 
+    if (index === tableData.length - 1) return;
     setTableData((prev) => prev.filter((_, i) => i !== index));
   };
 
@@ -285,13 +304,13 @@ const FrmReceiptKarjat = () => {
         const res = await axios.post(
           `${BASE_URL}/api/FrmReceiptKarjat/bank-branch-by-ifsc`,
           { ifsc: ifsc },
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` } },
         );
 
         const data = res.data?.data;
 
         console.log("data: ", data);
-        
+
         if (data && data.bank && data.branch) {
           setFieldValue("bankName", data.bank.BANKNAME || "");
           setFieldValue("branchName", data.branch.BRANCHNAME || "");
@@ -320,63 +339,97 @@ const FrmReceiptKarjat = () => {
 
   const handleSave = async (values, resetForm) => {
     const hasDraftData = values.subLedger && values.rowAmount;
-    const selectedHead = ledgerOptions.find((h) => h.value === values.subLedger);
-    
-    const finalTableData = hasDraftData 
-      ? [...tableData.slice(0, -1), { 
-          // subLedger: values.subLedger, 
-          subLedger: selectedHead?.accno || "",
-          headName: selectedHead?.label || "", 
-          amount: values.rowAmount 
-        }] 
+    const selectedHead = ledgerOptions.find(
+      (h) => h.value === values.subLedger,
+    );
+
+    const finalTableData = hasDraftData
+      ? [
+          ...tableData.slice(0, -1),
+          {
+            // subLedger: values.subLedger,
+            subLedger: selectedHead?.accno || "",
+            headName: selectedHead?.label || "",
+            amount: values.rowAmount,
+          },
+        ]
       : tableData.slice(0, -1);
 
     if (!values.pavtiDinank) {
-      Swal.fire({ text: 'पावती दिनांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+      Swal.fire({
+        text: "पावती दिनांक रिक्त असू शकत नाही",
+        confirmButtonColor: "#1e3a8a",
+      });
       return;
     }
     if (!values.pavtiPrakar) {
-      Swal.fire({ text: 'पावती प्रकार रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+      Swal.fire({
+        text: "पावती प्रकार रिक्त असू शकत नाही",
+        confirmButtonColor: "#1e3a8a",
+      });
       return;
     }
     if (!values.dvareAda || values.dvareAda.trim() === "") {
-      Swal.fire({ text: 'द्वारे अदा रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+      Swal.fire({
+        text: "द्वारे अदा रिक्त असू शकत नाही",
+        confirmButtonColor: "#1e3a8a",
+      });
       return;
     }
     if (!values.shera || values.shera.trim() === "") {
-      Swal.fire({ text: 'शेरा रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+      Swal.fire({
+        text: "शेरा रिक्त असू शकत नाही",
+        confirmButtonColor: "#1e3a8a",
+      });
       return;
     }
     if (!values.prashasakiyaVibhag) {
-      Swal.fire({ text: 'प्रशासकीय विभाग रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+      Swal.fire({
+        text: "प्रशासकीय विभाग रिक्त असू शकत नाही",
+        confirmButtonColor: "#1e3a8a",
+      });
       return;
     }
 
     if (finalTableData.length === 0) {
-      Swal.fire({ text: 'व्यवहार ची दिटैल्स व्यवहार सूची मध्ये जोडा', confirmButtonColor: '#1e3a8a' });
+      Swal.fire({
+        text: "व्यवहार ची दिटैल्स व्यवहार सूची मध्ये जोडा",
+        confirmButtonColor: "#1e3a8a",
+      });
       return;
     }
 
     if (values.bharnyachePrakar === "dhanadesh") {
       if (!values.ifscCode || values.ifscCode.length !== 11) {
-        Swal.fire({ text: 'कृपया वैध IFSC कोड प्रविष्ट करा (११ अक्षरी)', confirmButtonColor: '#1e3a8a' });
+        Swal.fire({
+          text: "कृपया वैध IFSC कोड प्रविष्ट करा (११ अक्षरी)",
+          confirmButtonColor: "#1e3a8a",
+        });
         return;
       }
       if (!values.chequeinstrumentNumber) {
-        Swal.fire({ text: 'इन्स्ट्रुमेंट क्रमांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        Swal.fire({
+          text: "इन्स्ट्रुमेंट क्रमांक रिक्त असू शकत नाही",
+          confirmButtonColor: "#1e3a8a",
+        });
         return;
       }
       if (!values.chequeinstrumentDate) {
-        Swal.fire({ text: 'इन्स्ट्रुमेंट दिनांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        Swal.fire({
+          text: "इन्स्ट्रुमेंट दिनांक रिक्त असू शकत नाही",
+          confirmButtonColor: "#1e3a8a",
+        });
         return;
       }
-      const selectedChequeDate = getLocalDateString(values.chequeinstrumentDate);
+      const selectedChequeDate = getLocalDateString(
+        values.chequeinstrumentDate,
+      );
       const todayDate = getLocalDateString(new Date());
-      
+
       if (selectedChequeDate > todayDate) {
-        Swal.fire({ 
-          text: 'भविष्यातील दिनांक निवडू शकत नाही. कृपया आजचा किंवा पूर्वीचा दिनांक निवडा.', 
-          confirmButtonColor: '#1e3a8a' 
+        Swal.fire({
+          text: "भविष्यातील दिनांक निवडू शकत नाही. कृपया आजचा किंवा पूर्वीचा दिनांक निवडा.",
+          confirmButtonColor: "#1e3a8a",
         });
         return;
       }
@@ -384,20 +437,28 @@ const FrmReceiptKarjat = () => {
 
     if (values.bharnyachePrakar === "dd") {
       if (!values.chequeinstrumentNumber) {
-        Swal.fire({ text: 'इन्स्ट्रुमेंट क्रमांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        Swal.fire({
+          text: "इन्स्ट्रुमेंट क्रमांक रिक्त असू शकत नाही",
+          confirmButtonColor: "#1e3a8a",
+        });
         return;
       }
       if (!values.chequeinstrumentDate) {
-        Swal.fire({ text: 'इन्स्ट्रुमेंट दिनांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        Swal.fire({
+          text: "इन्स्ट्रुमेंट दिनांक रिक्त असू शकत नाही",
+          confirmButtonColor: "#1e3a8a",
+        });
         return;
       }
-      const selectedChequeDate = getLocalDateString(values.chequeinstrumentDate);
+      const selectedChequeDate = getLocalDateString(
+        values.chequeinstrumentDate,
+      );
       const todayDate = getLocalDateString(new Date());
-      
+
       if (selectedChequeDate > todayDate) {
-        Swal.fire({ 
-          text: 'भविष्यातील दिनांक निवडू शकत नाही. कृपया आजचा किंवा पूर्वीचा दिनांक निवडा.', 
-          confirmButtonColor: '#1e3a8a' 
+        Swal.fire({
+          text: "भविष्यातील दिनांक निवडू शकत नाही. कृपया आजचा किंवा पूर्वीचा दिनांक निवडा.",
+          confirmButtonColor: "#1e3a8a",
         });
         return;
       }
@@ -405,34 +466,48 @@ const FrmReceiptKarjat = () => {
 
     if (values.bharnyachePrakar === "directBank") {
       if (!values.instrumentNumber) {
-        Swal.fire({ text: 'UTR क्रमांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        Swal.fire({
+          text: "UTR क्रमांक रिक्त असू शकत नाही",
+          confirmButtonColor: "#1e3a8a",
+        });
         return;
       }
       if (!values.instrumentDate) {
-        Swal.fire({ text: 'इन्स्ट्रुमेंट दिनांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        Swal.fire({
+          text: "इन्स्ट्रुमेंट दिनांक रिक्त असू शकत नाही",
+          confirmButtonColor: "#1e3a8a",
+        });
         return;
       }
       const selectedChequeDate = getLocalDateString(values.instrumentDate);
       const todayDate = getLocalDateString(new Date());
-      
+
       if (selectedChequeDate > todayDate) {
-        Swal.fire({ 
-          text: 'भविष्यातील दिनांक निवडू शकत नाही. कृपया आजचा किंवा पूर्वीचा दिनांक निवडा.', 
-          confirmButtonColor: '#1e3a8a' 
+        Swal.fire({
+          text: "भविष्यातील दिनांक निवडू शकत नाही. कृपया आजचा किंवा पूर्वीचा दिनांक निवडा.",
+          confirmButtonColor: "#1e3a8a",
         });
         return;
       }
       if (!values.directBankName) {
-        Swal.fire({ text: 'बँकेचे नाव रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        Swal.fire({
+          text: "बँकेचे नाव रिक्त असू शकत नाही",
+          confirmButtonColor: "#1e3a8a",
+        });
         return;
       }
       if (!values.directAccountNo) {
-        Swal.fire({ text: 'बँक खाते क्रमांक रिक्त असू शकत नाही', confirmButtonColor: '#1e3a8a' });
+        Swal.fire({
+          text: "बँक खाते क्रमांक रिक्त असू शकत नाही",
+          confirmButtonColor: "#1e3a8a",
+        });
         return;
       }
     }
 
-    const emailResult = receiptSchema.safeParse({ emailAddress: values.emailAddress });
+    const emailResult = receiptSchema.safeParse({
+      emailAddress: values.emailAddress,
+    });
     if (!emailResult.success) {
       Swal.fire({
         text: emailResult.error.issues[0]?.message,
@@ -464,10 +539,10 @@ const FrmReceiptKarjat = () => {
       const RefNo = refNo || 0;
 
       const recModeMapping = {
-        "rokh": 1,
-        "dhanadesh": 2,
-        "dd": 3,
-        "directBank": 4
+        rokh: 1,
+        dhanadesh: 2,
+        dd: 3,
+        directBank: 4,
       };
       const recModeId = recModeMapping[values.bharnyachePrakar] || 1;
 
@@ -478,9 +553,9 @@ const FrmReceiptKarjat = () => {
         const payModeRes = await axios.post(
           `${BASE_URL}/api/FrmReceiptKarjat/paymode-accounts`,
           { payModeId: recModeId },
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` } },
         );
-        
+
         const mappedAcc = payModeRes.data?.data?.rows?.[0];
         console.log("mappedAcc: ", mappedAcc);
         if (mappedAcc) {
@@ -493,23 +568,23 @@ const FrmReceiptKarjat = () => {
 
       const totalAmount = finalTableData.reduce(
         (sum, row) => sum + Number(row.amount || 0),
-        0
+        0,
       );
 
       const paramStr = [
-        TransDate, 
-        InMode == 2 ? RefNo :values.pavtiPrakar,
-        recModeId, 
-        values.prashasakiyaVibhag || "0", 
-        0, 
-        wardCode, 
-        head, 
-        InMode, 
-        RefNo, 
-        values.prashasakiyaVibhag || "", 
-        InMode == 2 ? "" : (values.shera || ""), 
-        1,  
-        1,  
+        TransDate,
+        InMode == 2 ? RefNo : values.pavtiPrakar,
+        recModeId,
+        values.prashasakiyaVibhag || "0",
+        0,
+        wardCode,
+        head,
+        InMode,
+        RefNo,
+        values.department || "",
+        InMode == 2 ? "" : values.shera || "",
+        1,
+        1,
         totalAmount,
         totalAmount,
         values.pavtiPrakar,
@@ -520,15 +595,16 @@ const FrmReceiptKarjat = () => {
         recModeId,
         // values.directBankName || "0",
         // values.directAccountNo || "0",
-        recModeId == 2 
-          ? (values.bankId || "0") 
-          : (values.directBankName || "0"),
-        recModeId == 2 
-          ? (values.branchId || "0") 
-          : (values.directAccountNo || "0"),
-        String(values.chequeinstrumentNumber || values.instrumentNumber || "").substring(0, 10),
-        values.chequeinstrumentDate ? formatDate(values.chequeinstrumentDate) : 
-        values.instrumentDate ? formatDate(values.instrumentDate) : ""
+        recModeId == 2 ? values.bankId || "0" : values.directBankName || "0",
+        recModeId == 2 ? values.branchId || "0" : values.directAccountNo || "0",
+        String(
+          values.chequeinstrumentNumber || values.instrumentNumber || "",
+        ).substring(0, 10),
+        values.chequeinstrumentDate
+          ? formatDate(values.chequeinstrumentDate)
+          : values.instrumentDate
+            ? formatDate(values.instrumentDate)
+            : "",
       ].join("~");
 
       const defaultRemark = recModeId === 1 ? "रोख जमा" : "धनादेशाने जमा";
@@ -539,26 +615,30 @@ const FrmReceiptKarjat = () => {
             const res = await axios.post(
               `${BASE_URL}/api/FrmReceiptKarjat/account-details`,
               { accno: row.subLedger },
-              { headers: { Authorization: `Bearer ${token}` } }
+              { headers: { Authorization: `Bearer ${token}` } },
             );
-            
+
             const accDetails = res.data?.data?.rows?.[0];
-            
+
             if (accDetails) {
               return [
                 accDetails.VIBHAGCODE,
                 accDetails.LEKHASHIRSH,
-                row.amount, 
+                row.amount,
                 defaultRemark,
-                ""    
+                "",
               ].join("#");
             }
             return null;
           } catch (err) {
-            console.error("Error fetching account details for accno:", row.subLedger, err);
+            console.error(
+              "Error fetching account details for accno:",
+              row.subLedger,
+              err,
+            );
             return null;
           }
-        })
+        }),
       );
 
       const paramStr2 = paramStr2Array.filter(Boolean).join("$");
@@ -575,9 +655,13 @@ const FrmReceiptKarjat = () => {
 
       console.log("Submitting Payload:", payload);
 
-      const res = await axios.post(`${BASE_URL}/api/Receipt/receiptInsertUpdate`, payload, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await axios.post(
+        `${BASE_URL}/api/Receipt/receiptInsertUpdate`,
+        payload,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
 
       Swal.close();
 
@@ -587,7 +671,6 @@ const FrmReceiptKarjat = () => {
       }).then(() => {
         navigate("/Transactions/FrmReceiptListKarjat");
       });
-
     } catch (err) {
       console.error("SAVE ERROR:", err);
       Swal.fire({ text: "Error while saving", confirmButtonColor: "#1e3a8a" });
@@ -618,10 +701,9 @@ const FrmReceiptKarjat = () => {
     bankName: "",
     branchName: "",
     bankId: "",
-    branchId: "", 
+    branchId: "",
     chequeinstrumentNumber: "",
     chequeinstrumentDate: "",
-
 
     utrNumber: "",
     ddDate: "",
@@ -638,7 +720,6 @@ const FrmReceiptKarjat = () => {
       onSubmit={(values, { resetForm }) => handleSave(values, resetForm)}
     >
       {({ values, handleChange, setFieldValue, resetForm }) => {
-
         useEffect(() => {
           if (values.pavtiPrakar) {
             fetchDynamicSubLedgers(values.pavtiPrakar);
@@ -670,58 +751,98 @@ const FrmReceiptKarjat = () => {
               const headerRes = await axios.post(
                 `${BASE_URL}/api/FrmReceiptKarjat/receipt-header`,
                 { refNo: Number(refNo), ulbId: Number(ulbId) },
-                { headers: { Authorization: `Bearer ${token}` } }
+                { headers: { Authorization: `Bearer ${token}` } },
               );
 
               const header = headerRes.data?.data?.rows?.[0];
               if (header) {
                 setFieldValue("sandarbhaKramank", header.SANDHARBHNO || "");
                 setFieldValue("pavtiPrakar", String(header.RECTYPEID || ""));
-                setFieldValue("pavtiDinank", header.RECDATE ? new Date(header.RECDATE) : null);
-                setFieldValue("sandarbhaDinank", header.SANDHARBHDATE ? new Date(header.SANDHARBHDATE) : null);
+                setFieldValue(
+                  "pavtiDinank",
+                  header.RECDATE ? new Date(header.RECDATE) : null,
+                );
+                setFieldValue(
+                  "sandarbhaDinank",
+                  header.SANDHARBHDATE ? new Date(header.SANDHARBHDATE) : null,
+                );
                 setFieldValue("dvareAda", header.DWAREADA || "");
                 setFieldValue("mobaliKramank", header.MOBNO?.toString() || "");
                 setFieldValue("emailAddress", header.EMAILID || "");
-                setFieldValue("prashasakiyaVibhag", String(header.PRASHASKIYAVIBHAGID || ""));
+                setFieldValue(
+                  "prashasakiyaVibhag",
+                  String(header.PRASHASKIYAVIBHAGID || ""),
+                );
                 setFieldValue("anudanKramank", String(header.ANUDANNO || ""));
                 setFieldValue("shera", header.NARRATION_REMARK || "");
+                setFieldValue("department", header.DEPTID || "");
 
                 const recModeId = header.RECMODEID;
-                const modeMappingReverse = { 1: "rokh", 2: "dhanadesh", 3: "dd", 4: "directBank" };
+                const modeMappingReverse = {
+                  1: "rokh",
+                  2: "dhanadesh",
+                  3: "dd",
+                  4: "directBank",
+                };
                 const modeString = modeMappingReverse[recModeId] || "rokh";
                 setFieldValue("bharnyachePrakar", modeString);
 
                 if (header.IFSCCODE) {
                   setFieldValue("ifscCode", header.IFSCCODE);
-                  handleIfscChange({ target: { value: header.IFSCCODE } }, setFieldValue);
+                  handleIfscChange(
+                    { target: { value: header.IFSCCODE } },
+                    setFieldValue,
+                  );
                 }
 
                 if (modeString === "directBank") {
-                  setFieldValue("directBankName", header.BANKID && header.BANKID !== 0 ? String(header.BANKID) : "");
-                  setFieldValue("directAccountNo", header.BRANCHID && header.BRANCHID !== 0 ? String(header.BRANCHID) : "");
+                  setFieldValue(
+                    "directBankName",
+                    header.BANKID && header.BANKID !== 0
+                      ? String(header.BANKID)
+                      : "",
+                  );
+                  setFieldValue(
+                    "directAccountNo",
+                    header.BRANCHID && header.BRANCHID !== 0
+                      ? String(header.BRANCHID)
+                      : "",
+                  );
                   setFieldValue("instrumentNumber", header.CHEQUENO || "");
-                  setFieldValue("instrumentDate", header.CHEQUEDATE ? new Date(header.CHEQUEDATE) : null);
+                  setFieldValue(
+                    "instrumentDate",
+                    header.CHEQUEDATE ? new Date(header.CHEQUEDATE) : null,
+                  );
                 } else {
-                  setFieldValue("chequeinstrumentNumber", header.CHEQUENO || "");
-                  setFieldValue("chequeinstrumentDate", header.CHEQUEDATE ? new Date(header.CHEQUEDATE) : null);
+                  setFieldValue(
+                    "chequeinstrumentNumber",
+                    header.CHEQUENO || "",
+                  );
+                  setFieldValue(
+                    "chequeinstrumentDate",
+                    header.CHEQUEDATE ? new Date(header.CHEQUEDATE) : null,
+                  );
                 }
               }
 
               const detailsRes = await axios.post(
                 `${BASE_URL}/api/FrmReceiptKarjat/receipt-details`,
                 { refNo: Number(refNo) },
-                { headers: { Authorization: `Bearer ${token}` } }
+                { headers: { Authorization: `Bearer ${token}` } },
               );
 
               const details = detailsRes.data?.data?.rows || [];
-              console.log("details: ", details)
+              console.log("details: ", details);
               if (details.length > 0) {
                 const formattedTable = details.map((item) => ({
                   subLedger: item.NUM_RECACCCONFIG_ACCNO?.toString() || "",
                   headName: item.ACCOUNTSEARCHNAME || "",
                   amount: item.NUM_RECEIPTDET_AMOUNT || "",
                 }));
-                setTableData([...formattedTable, { subLedger: "", headName: "", amount: "" }]);
+                setTableData([
+                  ...formattedTable,
+                  { subLedger: "", headName: "", amount: "" },
+                ]);
               } else {
                 setTableData([{ subLedger: "", headName: "", amount: "" }]);
               }
@@ -808,7 +929,11 @@ const FrmReceiptKarjat = () => {
                         <span>:</span>
                       </div>
                       <DatePicker
-                        key={values.sandarbhaDinank ? values.sandarbhaDinank.toString() : "reset-sandarbha"}
+                        key={
+                          values.sandarbhaDinank
+                            ? values.sandarbhaDinank.toString()
+                            : "reset-sandarbha"
+                        }
                         value={values.sandarbhaDinank || null}
                         onChange={(d) => setFieldValue("sandarbhaDinank", d)}
                         className="w-full h-9"
@@ -913,6 +1038,31 @@ const FrmReceiptKarjat = () => {
                         </SelectContent>
                       </Select>
                     </div>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+                        <Label text="Module " />
+                        <span>:</span>
+                      </div>
+                      <Select
+                        value={values.department}
+                        onValueChange={(v) => setFieldValue("department", v)}
+                      >
+                        <SelectTrigger className="w-full border rounded-md">
+                          <SelectValue placeholder="-- विकल्प निवडा --" />
+                        </SelectTrigger>
+
+                        <SelectContent>
+                          {departments.map((d) => (
+                            <SelectItem
+                              key={d.DEPTID}
+                              value={d.DEPTID.toString()}
+                            >
+                              {d.DEPTNAME}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
 
                   <hr className="border-gray-200" />
@@ -945,11 +1095,14 @@ const FrmReceiptKarjat = () => {
                             const isDraftRow = index === tableData.length - 1;
 
                             return (
-                              <TableRow key={index} className="hover:bg-slate-50">
+                              <TableRow
+                                key={index}
+                                className="hover:bg-slate-50"
+                              >
                                 <TableCell className="text-center border-r border-gray-200 font-semibold">
                                   {index + 1}
                                 </TableCell>
-                                
+
                                 <TableCell className="border-r border-gray-200 py-2">
                                   {isDraftRow ? (
                                     <SearchableSelect
@@ -960,7 +1113,9 @@ const FrmReceiptKarjat = () => {
                                         setFieldValue("subLedger", val.value)
                                       }
                                       disabled={ledgerLoading}
-                                      placeholder={ledgerLoading ? "Loading..." : ""}
+                                      placeholder={
+                                        ledgerLoading ? "Loading..." : ""
+                                      }
                                       className="w-full border border-gray-400 rounded-md h-9"
                                     />
                                   ) : (
@@ -986,7 +1141,9 @@ const FrmReceiptKarjat = () => {
                                   {isDraftRow ? (
                                     <Button
                                       type="button"
-                                      onClick={() => handleAddRow(values, setFieldValue)}
+                                      onClick={() =>
+                                        handleAddRow(values, setFieldValue)
+                                      }
                                       className="bg-blue-900 text-white hover:bg-blue-800"
                                     >
                                       Add
@@ -1014,10 +1171,14 @@ const FrmReceiptKarjat = () => {
                             >
                               एकूण
                             </TableCell>
-                          <TableCell className="text-right border-r border-gray-200 text-base">
+                            <TableCell className="text-right border-r border-gray-200 text-base">
                               {(
-                                tableData.slice(0, -1).reduce((sum, row) => sum + Number(row.amount || 0), 0) + 
-                                (Number(values.rowAmount) || 0)
+                                tableData
+                                  .slice(0, -1)
+                                  .reduce(
+                                    (sum, row) => sum + Number(row.amount || 0),
+                                    0,
+                                  ) + (Number(values.rowAmount) || 0)
                               ).toFixed(2)}
                             </TableCell>
                             <TableCell></TableCell>
@@ -1072,9 +1233,15 @@ const FrmReceiptKarjat = () => {
                               name="ifscCode"
                               value={values.ifscCode}
                               onChange={(e) => {
-                                const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 11);
+                                const val = e.target.value
+                                  .toUpperCase()
+                                  .replace(/[^A-Z0-9]/g, "")
+                                  .slice(0, 11);
                                 setFieldValue("ifscCode", val);
-                                handleIfscChange({ target: { value: val } }, setFieldValue);
+                                handleIfscChange(
+                                  { target: { value: val } },
+                                  setFieldValue,
+                                );
                               }}
                               maxLength={11}
                               className="w-full h-9"
@@ -1113,7 +1280,9 @@ const FrmReceiptKarjat = () => {
                               name="chequeinstrumentNumber"
                               value={values.chequeinstrumentNumber}
                               onChange={(e) => {
-                                const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+                                const val = e.target.value
+                                  .toUpperCase()
+                                  .replace(/[^A-Z0-9]/g, "");
                                 setFieldValue("chequeinstrumentNumber", val);
                               }}
                               maxLength={6}
@@ -1147,7 +1316,9 @@ const FrmReceiptKarjat = () => {
                               name="chequeinstrumentNumber"
                               value={values.chequeinstrumentNumber}
                               onChange={(e) => {
-                                const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+                                const val = e.target.value
+                                  .toUpperCase()
+                                  .replace(/[^A-Z0-9]/g, "");
                                 setFieldValue("chequeinstrumentNumber", val);
                               }}
                               maxLength={6}
@@ -1181,7 +1352,9 @@ const FrmReceiptKarjat = () => {
                               name="instrumentNumber"
                               value={values.instrumentNumber}
                               onChange={(e) => {
-                                const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+                                const val = e.target.value
+                                  .toUpperCase()
+                                  .replace(/[^A-Z0-9]/g, "");
                                 setFieldValue("instrumentNumber", val);
                               }}
                               maxLength={6}
@@ -1218,10 +1391,7 @@ const FrmReceiptKarjat = () => {
                               </SelectTrigger>
                               <SelectContent>
                                 {banks.map((t) => (
-                                  <SelectItem
-                                    key={t.value}
-                                    value={t.value}
-                                  >
+                                  <SelectItem key={t.value} value={t.value}>
                                     {t.label}
                                   </SelectItem>
                                 ))}
@@ -1240,10 +1410,13 @@ const FrmReceiptKarjat = () => {
                               }
                             >
                               <SelectTrigger className="w-full border border-gray-400 h-9 overflow-hidden truncate">
-                                <SelectValue placeholder="--Select--" className="truncate" />
+                                <SelectValue
+                                  placeholder="--Select--"
+                                  className="truncate"
+                                />
                               </SelectTrigger>
-                              <SelectContent 
-                                position="popper" 
+                              <SelectContent
+                                position="popper"
                                 className="max-w-[var(--radix-select-trigger-width)] sm:max-w-[500px] max-h-[300px]"
                               >
                                 {bankAccounts.map((account) => (
@@ -1278,7 +1451,7 @@ const FrmReceiptKarjat = () => {
                       onClick={() => {
                         resetForm();
                         setTableData([
-                          { subLedger: "", headName: "", amount: "" }
+                          { subLedger: "", headName: "", amount: "" },
                         ]);
                       }}
                     >
@@ -1288,7 +1461,9 @@ const FrmReceiptKarjat = () => {
                       type="button"
                       variant="outline"
                       className="border border-gray-400 text-black hover:bg-gray-100"
-                      onClick={() => navigate("/Transactions/FrmReceiptListKarjat")}
+                      onClick={() =>
+                        navigate("/Transactions/FrmReceiptListKarjat")
+                      }
                     >
                       बंद करा
                     </Button>

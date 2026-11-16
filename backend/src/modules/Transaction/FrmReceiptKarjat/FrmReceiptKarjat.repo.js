@@ -14,20 +14,21 @@ const getReceiptTypes = async (ulbId) => {
   }
 };
 
-const getReceiptAccounts = async (recTypeId) => {
+const getReceiptAccounts = async (recTypeId,ulbId) => {
   try {
     const query = `
       SELECT 
         accountsearchname,
         num_recaccconfig_accno 
       FROM acccloud.aoac_REC_ACC_CONFIG
-      INNER JOIN acccloud.accountview_web 
-        ON glcode = num_recaccconfig_glcode 
-       AND num_recaccconfig_accno = accno
+      INNER JOIN acccloud.accountview_web a
+        ON a.glcode = num_recaccconfig_glcode 
+       AND num_recaccconfig_accno = a.accno
       WHERE num_recaccconfig_rec_typeid = :recTypeId
+      AND a.ulbid = :ulbId
     `;
 
-    const result = await executeQuery(query, { recTypeId });
+    const result = await executeQuery(query, { recTypeId, ulbId });
     
     return result;
   } catch (err) {
@@ -229,7 +230,7 @@ const getReceiptHeaderByRefNo = async (refNo, ulbId) => {
     const query = `
       SELECT 
         SANDHARBHNO, RECTYPEID, RECDATE, SANDHARBHDATE, DWAREADA, MOBNO, EMAILID, 
-        PRASHASKIYAVIBHAGID, ANUDANNO, NARRATION_REMARK, RECMODEID, BANKID, BRANCHID, 
+        PRASHASKIYAVIBHAGID, ANUDANNO, NARRATION_REMARK, DEPTID, RECMODEID, BANKID, BRANCHID, 
         CHEQUENO, CHEQUEDATE, MICRCODE, IFSCCODE
       FROM vw_receipt_krj 
       WHERE ULBID = :ulbId AND REFNO = :refNo
