@@ -9,7 +9,7 @@ async function getBankList() {
       num_bankmst_bankid AS value,
       var_bankmst_bankname AS label
     FROM aoac_bankmst_def
-    ORDER BY var_bankmst_bankname
+    ORDER BY date_bankmst_insdate
   `;
 
   const result = await executeQuery(sql);
@@ -39,7 +39,7 @@ async function getBranchList(bankId) {
     JOIN aoac_bankmst_def b 
       ON br.num_branchmst_bankid = b.num_bankmst_bankid
     WHERE b.num_bankmst_bankid = :bankId
-    ORDER BY UPPER(br.var_branchmst_branchname)
+    ORDER BY br.num_branchmst_branchid DESC, UPPER(br.var_branchmst_branchname)
   `;
 
   const result = await executeQuery(sql, { bankId });
