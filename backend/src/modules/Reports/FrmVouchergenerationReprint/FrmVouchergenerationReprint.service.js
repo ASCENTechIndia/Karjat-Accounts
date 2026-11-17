@@ -12,6 +12,18 @@ async function getVoucherGenerationReprintService(payload) {
   };
 }
 
+async function getVoucherGenerationReprintService1(payload) {
+  console.log("📥 Service: Fetch Voucher Generation Reprint", payload);
+
+  const data = await repo.getVoucherGenerationReprintRepo1(payload);
+
+  return {
+    success: true,
+    count: data.length,
+    data,
+  };
+}
+
 async function getVoucherGenerationPrintService(payload) {
   console.log("📥 Service: Fetch Voucher Generation Print", payload);
 
@@ -26,6 +38,6 @@ async function getVoucherGenerationPrintService(payload) {
 
 module.exports = {
   getVoucherGenerationReprintService,
-
+getVoucherGenerationReprintService1,
   getVoucherGenerationPrintService,
 };

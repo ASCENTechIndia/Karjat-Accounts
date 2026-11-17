@@ -1681,18 +1681,35 @@ const FrmVoucherGeneration = () => {
         didOpen: () => Swal.showLoading(),
       });
 
-      const res = await axios.post(
-        `${BASE_URL}/api/FrmVoucherGeneration/counter-voucher-generation-pdf`,
-        {
-          ulbId: Number(ulbId),
-          refno: Number(refNo),
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
+      let res;
+
+      if(ulbId == 1150){
+        const res = await axios.post(
+          `${BASE_URL}/api/FrmVouchergenerationReprint/reprint-pdf`,
+          {
+            ulbId: Number(ulbId),
+            refno: Number(refNo),
           },
-        },
-      );
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+      } else{
+      const res = await axios.post(
+          `${BASE_URL}/api/FrmVoucherGeneration/counter-voucher-generation-pdf`,
+          {
+            ulbId: Number(ulbId),
+            refno: Number(refNo),
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+      }
 
       Swal.close();
 

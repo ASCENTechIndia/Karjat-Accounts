@@ -3,7 +3,7 @@ const { executeQuery } = require("../../../db/queryExecutor");
 async function getVoucherGenerationReprintRepo(payload) {
   console.log("📤 Repo: Fetch Voucher Generation Reprint", payload);
 
-  const { fromDate, toDate, ulbId, billNo } = payload;
+  const { fromDate, toDate, ulbId } = payload;
 
   const sql = `
      SELECT
@@ -24,7 +24,6 @@ paymode, grossamount, voucherdate, userid, gstno
       BETWEEN TO_DATE(:fromDate,'DD-MM-YYYY')
       AND TO_DATE(:toDate,'DD-MM-YYYY')
       AND ulbid = :ulbId
-      AND systembillno= :billNo
     GROUP BY
       prevchno,
       TRUNC(transdate),
@@ -46,7 +45,60 @@ paymode, grossamount, voucherdate, userid, gstno
     fromDate,
     toDate,
     ulbId,
-    billNo
+  };
+
+  const result = await executeQuery(sql, binds);
+
+  if (!result.success) {
+    throw new Error(result.error);
+  }
+
+  return result.rows;
+}
+
+async function getVoucherGenerationReprintRepo1(payload) {
+  console.log("📤 Repo: Fetch Voucher Generation Reprint", payload);
+
+  const { ulbId, refno } = payload;
+
+  const sql = `
+     SELECT
+      prevchno,
+      TRUNC(transdate) AS transdate,
+      SUM(cramt) AS cramt,
+      refno,
+      chqno,
+      partyname,
+      zoneename,
+      partyid,
+      zoneid, deptname, manualno, systembillno, transno,
+username, drglcode, draccno, cracname, amt,
+cramt, balamt, narration, ulbid, chqdate, chqbookno, bankname,
+paymode, grossamount, voucherdate, userid, gstno
+    FROM vw_vchgendtlsrpt
+    WHERE 
+      ulbid = :ulbId
+      AND refno = :refno
+    GROUP BY
+      prevchno,
+      TRUNC(transdate),
+      refno,
+      chqno,
+      partyname,
+      zoneename,
+      partyid,
+      zoneid, deptname, manualno, systembillno, transno,
+username, drglcode, draccno, cracname, amt,
+cramt, balamt, narration, ulbid, chqdate, chqbookno, bankname,
+paymode, grossamount, voucherdate, userid, gstno
+    ORDER BY
+      prevchno,
+      TRUNC(transdate)
+  `;
+
+  const binds = {
+    ulbId,
+    refno
   };
 
   const result = await executeQuery(sql, binds);
@@ -250,6 +302,6 @@ async function getVoucherGenerationPrintRepo(payload) {
 
 module.exports = {
   getVoucherGenerationReprintRepo,
-
+  getVoucherGenerationReprintRepo1,
   getVoucherGenerationPrintRepo,
 };
