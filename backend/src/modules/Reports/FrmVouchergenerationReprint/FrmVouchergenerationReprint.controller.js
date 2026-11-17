@@ -99,28 +99,19 @@ exports.getVoucherGenerationPrint = asyncHandler(async (req, res) => {
 exports.getVoucherGenerationReprintPDF = asyncHandler(async (req, res) => {
   console.log("📥 Reprint PDF Request Body:", req.body);
 
-  const { fromDate, toDate, ulbId, billNo } = req.body;
+  const { ulbId, refno } = req.body;
 
-  if (!fromDate) {
-    throw new AppError("fromDate is required", 400);
-  }
-
-  if (!toDate) {
-    throw new AppError("toDate is required", 400);
-  }
 
   if (!ulbId) {
     throw new AppError("ulbId is required", 400);
   }
 
   const payload = {
-    fromDate,
-    toDate,
     ulbId,
-    billNo
+    refno
   };
 
-  const data = await service.getVoucherGenerationReprintService(payload);
+  const data = await service.getVoucherGenerationReprintService1(payload);
 
   if (!data.data || !data.data.length) {
     throw new AppError("No records found", 404);

@@ -34,12 +34,14 @@ const INITIAL_VALUES = {
     voucherNo: "",
     chequeNo: "",
     chequePageNo: "",
-    chequeDate: new Date(),
+    chequeDate: "",
     debtorDeptCode: "",
     debtorLedgerHead: "",
     amount: "",
     details: "",
     partyCode: "",
+    bankBalance: "",
+    bankCrdr: "",
 };
 
  const formatDate = (date) => {
@@ -283,6 +285,36 @@ const FrmPayment = () => {
         }
     };
 
+    // const fetchAccountBalance = async (values, setFieldValue) => {
+    //     try {
+    //         if (!values.deptCode || !values.ledgerHead) return;
+
+    //         const payload = {
+    //             targetDate: formatDate(new Date()),
+    //             corpId: Number(ulbId),
+    //             ulbid: Number(ulbId),
+    //             glcode: values.deptCode,
+    //             accno: values.ledgerHead,
+    //         };
+
+    //         const res = await axios.post(
+    //             `${BASE_URL}/api/frmPayment/account-balance`,
+    //             payload,
+    //             { headers: { Authorization: `Bearer ${token}` } }
+    //         );
+
+    //         const balance = res.data?.data?.data?.BALANCE || 0;
+    //         const crdr = res.data?.data?.data?.CRDR || "";
+
+    //         setFieldValue("bankBalance", `${Math.abs(balance)}`);
+
+    //     } catch (err) {
+    //         console.error("Account Balance API Error:", err);
+    //         setFieldValue("bankBalance", "");
+    //     }
+    // };
+
+
     const fetchAccountBalance = async (values, setFieldValue) => {
         try {
             if (!values.deptCode || !values.ledgerHead) return;
@@ -301,14 +333,18 @@ const FrmPayment = () => {
                 { headers: { Authorization: `Bearer ${token}` } }
             );
 
-            const balance = res.data?.data?.data?.BALANCE || 0;
-            const crdr = res.data?.data?.data?.CRDR || "";
+            const balanceData = res.data?.data?.data;
 
-            setFieldValue("bankBalance", `${Math.abs(balance)}`);
+            const balance = Number(balanceData?.BALANCE || 0);
+            const crdr = balanceData?.CRDR || "";
+
+            setFieldValue("bankBalance", String(Math.abs(balance)));
+            setFieldValue("bankCrdr", crdr);
 
         } catch (err) {
             console.error("Account Balance API Error:", err);
             setFieldValue("bankBalance", "");
+            setFieldValue("bankCrdr", "");
         }
     };
 
@@ -441,107 +477,389 @@ const FrmPayment = () => {
     }));
 
 
-    const handleSubmit = async (values) => {
-        try {
-            const isEdit = Boolean(refNo);
-            const inMode = isEdit ? 2 : 1;
-            const currentRefNo = isEdit ? refNo : 0;
+    // const handleSubmit = async (values) => {
 
-            const isBankPayment = values.transactionType === "4" && (values.debtorType == "2" || values.debtorType == "3")
+    //     try {
+    //         const isEdit = Boolean(refNo);
+    //         const inMode = isEdit ? 2 : 1;
+    //         const currentRefNo = isEdit ? refNo : 0;
 
-            const chqDate = isBankPayment
-                ? formatDate(values.date)
-                : formatDate(values.chequeDate || values.date);
+    //         const isBankPayment = values.transactionType === "4" && (values.debtorType == "2" || values.debtorType == "3")
 
-            const paramStr = [
-                formatDate(values.date),
-                ulbId == 2 ? "" : (values.voucherNo || ""),
-                values.transactionType,
-                values.zoneId,
-                "0",
-                isBankPayment ? (values.chequeNo || "") : "",
-                chqDate,
-                values.deptCode,
-                values.ledgerHead,
-                values.debtorDeptCode,
-                values.debtorLedgerHead,
-                values.amount,
-                values.details,
-                values.partyCode,
-                inMode,
-                currentRefNo,
-                values.transactionType,
-                "0",
-                "", 
-                "",
-                isBankPayment ? (values.chequePageNo || "") : "",
-                "",
-                values.debtorType,
-                values.costomerName,
-                "",
-                "",
-            ].join("~");
+    //         const chqDate = isBankPayment
+    //             ? formatDate(values.date)
+    //             : formatDate(values.chequeDate || values.date);
 
-            // const paramStr2 = values.debtorDeptCode && values.debtorLedgerHead
-            //     ? [
-            //         values.debtorDeptCode,
-            //         values.partyCode,
-            //         values.debtorDeptCode,
-            //         values.debtorLedgerHead,
-            //         values.amount,
-            //         values.voucherNo || 0,
-            //         formatDate(values.date),
-            //     ].join("#")
-            //     : "";
+    //         const paramStr = [
+    //             formatDate(values.date),
+    //             ulbId == 2 ? "" : (values.voucherNo || ""),
+    //             values.transactionType,
+    //             values.zoneId,
+    //             "0",
+    //             isBankPayment ? (values.chequeNo || "") : "",
+    //             chqDate,
+    //             values.deptCode,
+    //             values.ledgerHead,
+    //             values.debtorDeptCode,
+    //             values.debtorLedgerHead,
+    //             values.amount,
+    //             values.details,
+    //             values.partyCode,
+    //             inMode,
+    //             currentRefNo,
+    //             values.transactionType,
+    //             "0",
+    //             "", 
+    //             "",
+    //             isBankPayment ? (values.chequePageNo || "") : "",
+    //             "",
+    //             values.debtorType,
+    //             values.costomerName,
+    //             "",
+    //             "",
+    //         ].join("~");
 
-            const paramStr2 = "";
+    //         // const paramStr2 = values.debtorDeptCode && values.debtorLedgerHead
+    //         //     ? [
+    //         //         values.debtorDeptCode,
+    //         //         values.partyCode,
+    //         //         values.debtorDeptCode,
+    //         //         values.debtorLedgerHead,
+    //         //         values.amount,
+    //         //         values.voucherNo || 0,
+    //         //         formatDate(values.date),
+    //         //     ].join("#")
+    //         //     : "";
 
-            const payload = {
-                paramStr,
-                paramStr2,
-                paramStr3: null,
-                userId: user?.userId,
-                zoneId: Number(values.zoneId),
-            };
+    //         const paramStr2 = "";
 
-            console.log("Payload →", JSON.stringify(payload, null, 2));
+    //         const payload = {
+    //             paramStr,
+    //             paramStr2,
+    //             paramStr3: null,
+    //             userId: user?.userId,
+    //             zoneId: Number(values.zoneId),
+    //         };
 
-            const res = await axios.post(
-                `${BASE_URL}/api/frmPayment/save-payment`,
-                payload,
-                { headers: { Authorization: `Bearer ${token}` } }
+    //         console.log("Payload →", JSON.stringify(payload, null, 2));
+
+    //         const res = await axios.post(
+    //             `${BASE_URL}/api/frmPayment/save-payment`,
+    //             payload,
+    //             { headers: { Authorization: `Bearer ${token}` } }
+    //         );
+
+    //         const result = res.data?.data;
+    //         console.log(result);
+
+    //         if (result?.errorCode === -100) {
+    //             Swal.fire({
+    //                 text: result.message,
+    //                 confirmButtonColor: "#1e3a8a",
+    //             }).then(async () => {
+
+    //                 // JCMC 
+    //                 if (showAmountFields) {
+    //                     navigate("/Transactions/FrmPaymentList");
+    //                     return;
+    //                 }
+
+
+    //                 try {
+    //                     Swal.fire({
+    //                         title: "Generating PDF...",
+    //                         allowOutsideClick: false,
+    //                         didOpen: () => {
+    //                             Swal.showLoading();
+    //                         },
+    //                     });
+
+    //                     const generatedRefNo =
+    //                     result?.refno ||
+    //                     (result?.message?.match(/Reference No\.\s*:\s*(\d+)/)?.[1]) ||
+    //                     currentRefNo;
+    //                     let pdfRes;
+
+    //                     if(user?.ulbId == 1150){
+    //                     pdfRes = await axios.post(
+    //                         `${BASE_URL}/api/frmPayment/payment-form64`,
+    //                         {
+    //                             refno: generatedRefNo,
+    //                             ulbid: user?.ulbId,
+    //                         },
+    //                         {
+    //                             headers: {
+    //                                 Authorization: `Bearer ${token}`,
+    //                             },
+    //                         }
+    //                     );
+    //                     }else{
+    //                      pdfRes = await axios.post(
+    //                         `${BASE_URL}/api/frmPayment/payment-pdf`,
+    //                         {
+    //                             refno: generatedRefNo,
+    //                             ulbid: user?.ulbId,
+    //                         },
+    //                         {
+    //                             headers: {
+    //                                 Authorization: `Bearer ${token}`,
+    //                             },
+    //                         }
+    //                     );
+    //                 }
+
+    //                     // ✅ CLOSE LOADER
+    //                     Swal.close();
+
+    //                     if (pdfRes.data?.pdfUrl) {
+    //                         window.open(pdfRes.data.pdfUrl, "_blank");
+    //                     } else {
+    //                         Swal.fire({
+    //                             text: "PDF generation failed",
+    //                             // icon: "error",
+    //                         });
+    //                     }
+
+    //                 } catch (pdfErr) {
+    //                     console.error("PDF ERROR:", pdfErr);
+
+    //                     Swal.close();
+
+    //                     Swal.fire({
+    //                         text: "PDF generation failed",
+    //                         // icon: "error",
+    //                     });
+    //                 }
+
+    //                 // ✅ NAVIGATE AFTER PDF
+    //                 navigate("/Transactions/FrmPaymentList");
+    //             });
+    //         } else {
+    //             Swal.fire({
+    //                 text: result?.message || "Transaction failed.",
+    //                 confirmButtonColor: "#1e3a8a",
+    //             });
+    //         }
+
+    //     } catch (err) {
+    //         console.error("Submit error:", err);
+    //         Swal.fire({
+    //             text: err.response?.data?.message || "Something went wrong!",
+    //             confirmButtonColor: "#1e3a8a",
+    //         });
+    //     }
+    // };
+
+
+
+const handleSubmit = async (values) => {
+
+    const showValidationError = (message) => {
+        Swal.fire({
+            text: message,
+            confirmButtonColor: "#1e3a8a",
+        });
+        return false;
+    };
+
+    try {
+
+        if (!values.zoneId || values.zoneId === "0") {
+            return showValidationError("|| झोन रिक्त असू शकत नाही ||");
+        }
+
+        if (!values.transactionType || values.transactionType === "0") {
+            return showValidationError("|| व्यवहार प्रकार रिक्त असू शकत नाही ||");
+        }
+
+        if (!values.date) {
+            return showValidationError("|| तारीख रिक्त असू शकत नाही ||");
+        }
+
+        if (String(ulbId) !== "2" && !String(values.voucherNo || "").trim()) {
+            return showValidationError("|| व्हाउचर क्रमांक रिक्त असू शकत नाही ||");
+        }
+
+        if (
+            !String(values.deptCode || "").trim() ||
+            !String(values.ledgerHead || "").trim()
+        ) {
+            return showValidationError("|| क्रेडिट जी.एल. रिक्त असू शकत नाही ||");
+        }
+
+        if (!String(values.costomerName || "").trim()) {
+            return showValidationError("|| देयकाधाराकाचे नाव रिक्त असू शकत नाही ||");
+        }
+
+        if (!String(values.ledgerHead || "").trim()) {
+            return showValidationError("|| क्रेडिट खाते रिक्त असू शकत नाही ||");
+        }
+
+        const isChequeRequired =
+            String(values.transactionType) === "4" &&
+            !["1", "6", "3"].includes(String(values.debtorType));
+
+        if (isChequeRequired) {
+
+            if (!String(values.chequeNo || "").trim()) {
+                return showValidationError("|| धनादेश क्रमांक रिक्त असू शकत नाही ||");
+            }
+
+            if (!String(values.chequePageNo || "").trim() ||
+                String(values.chequePageNo) === "0") {
+                return showValidationError("|| धनादेश पुष्टिका क्रमांक रिक्त असू शकत नाही ||");
+            }
+
+            if (!values.chequeDate) {
+                return showValidationError("|| धनादेश तारीख रिक्त असू शकत नाही ||");
+            }
+
+            // Cheque number must contain exactly 6 digits
+            if (!/^\d{6}$/.test(String(values.chequeNo).trim())) {
+                return showValidationError("Please enter 6 digit cheque no");
+            }
+        }
+
+        if (!values.debtorType || values.debtorType === "0") {
+            return showValidationError("|| पेमेंट प्रकार रिक्त असू शकत नाही ||");
+        }
+
+        if (!String(values.debtorDeptCode || "").trim()) {
+            return showValidationError("|| मायनर कोड रिक्त असू शकत नाही ||");
+        }
+
+        if (!String(values.debtorLedgerHead || "").trim()) {
+            return showValidationError("|| मायनर कोड रिक्त असू शकत नाही ||");
+        }
+
+        if (
+            values.amount === "" ||
+            values.amount === null ||
+            values.amount === undefined ||
+            !Number.isFinite(Number(values.amount)) ||
+            Number(values.amount) <= 0
+        ) {
+            return showValidationError("|| रक्कम रिक्त असू शकत नाही ||");
+        }
+
+        if(values.details == "" ||
+            values.details == null ||
+            values.details == undefined 
+        ) {
+            return showValidationError("|| तपशील रिक्त असू शकत नाही ||");
+        }
+
+        const bankBalance = Number(values.bankBalance || 0);
+        const paymentAmount = Number(values.amount);
+
+        if (
+            String(values.bankCrdr).trim() === "Dr." &&
+            paymentAmount > bankBalance
+        ) {
+            return showValidationError(
+                "Insufficient Balance for Making Payment"
             );
+        }
+        const isEdit = Boolean(refNo);
+        const inMode = isEdit ? 2 : 1;
+        const currentRefNo = isEdit ? refNo : 0;
 
-            const result = res.data?.data;
-            console.log(result);
+        const isBankPayment =
+            values.transactionType === "4" &&
+            (values.debtorType == "2" || values.debtorType == "3");
 
-            if (result?.errorCode === -100) {
-                Swal.fire({
-                    text: result.message,
-                    confirmButtonColor: "#1e3a8a",
-                }).then(async () => {
+        const chqDate = values.chequeDate
+    ? formatDate(values.chequeDate)
+    : "";
 
-                    // JCMC 
-                    if (showAmountFields) {
-                        navigate("/Transactions/FrmPaymentList");
-                        return;
-                    }
+        const paramStr = [
+            formatDate(values.date),
+            ulbId == 2 ? "" : (values.voucherNo || ""),
+            values.transactionType,
+            values.zoneId,
+            "0",
+            isBankPayment ? (values.chequeNo || "") : "",
+            chqDate,
+            values.deptCode,
+            values.ledgerHead,
+            values.debtorDeptCode,
+            values.debtorLedgerHead,
+            values.amount,
+            values.details,
+            values.partyCode,
+            inMode,
+            currentRefNo,
+            values.transactionType,
+            "0",
+            "",
+            "",
+            isBankPayment ? (values.chequePageNo || "") : "",
+            "",
+            values.debtorType,
+            values.costomerName,
+            "",
+            "",
+        ].join("~");
 
+        const paramStr2 = "";
 
-                    try {
-                        Swal.fire({
-                            title: "Generating PDF...",
-                            allowOutsideClick: false,
-                            didOpen: () => {
-                                Swal.showLoading();
-                            },
-                        });
+        const payload = {
+            paramStr,
+            paramStr2,
+            paramStr3: null,
+            userId: user?.userId,
+            zoneId: Number(values.zoneId),
+        };
 
-                        const generatedRefNo = result?.refno || currentRefNo;
+        console.log("Payload →", JSON.stringify(payload, null, 2));
 
+        const res = await axios.post(
+            `${BASE_URL}/api/frmPayment/save-payment`,
+            payload,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            }
+        );
 
-                        const pdfRes = await axios.post(
-                            `${BASE_URL}/api/frmPayment/payment-pdf`,
+        const result = res.data?.data;
+        console.log(result);
+
+        if (result?.errorCode === -100) {
+
+            Swal.fire({
+                text: result.message,
+                confirmButtonColor: "#1e3a8a",
+            }).then(async () => {
+
+                // JCMC
+                if (showAmountFields) {
+                    navigate("/Transactions/FrmPaymentList");
+                    return;
+                }
+
+                try {
+
+                    Swal.fire({
+                        title: "Generating PDF...",
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        },
+                    });
+
+                    const generatedRefNo =
+                        result?.refno ||
+                        (result?.message?.match(/Reference No\.\s*:\s*(\d+)/)?.[1]) ||
+                        currentRefNo;
+
+                    let pdfRes;
+
+                    if (user?.ulbId == 1150) {
+
+                        pdfRes = await axios.post(
+                            `${BASE_URL}/api/frmPayment/payment-form64`,
                             {
                                 refno: generatedRefNo,
                                 ulbid: user?.ulbId,
@@ -553,47 +871,66 @@ const FrmPayment = () => {
                             }
                         );
 
-                        // ✅ CLOSE LOADER
-                        Swal.close();
+                    } else {
+                        pdfRes = await axios.post(
+                            `${BASE_URL}/api/frmPayment/payment-pdf`,
+                            {
+                                refno: generatedRefNo,
+                                ulbid: user?.ulbId,
+                            },
+                            {
+                                headers: {
+                                    Authorization: `Bearer ${token}`,
+                                },
+                            }
+                        );
+                    }
 
-                        if (pdfRes.data?.pdfUrl) {
-                            window.open(pdfRes.data.pdfUrl, "_blank");
-                        } else {
-                            Swal.fire({
-                                text: "PDF generation failed",
-                                // icon: "error",
-                            });
-                        }
+                    Swal.close();
 
-                    } catch (pdfErr) {
-                        console.error("PDF ERROR:", pdfErr);
+                    if (pdfRes.data?.pdfUrl) {
 
-                        Swal.close();
+                        window.open(pdfRes.data.pdfUrl, "_blank");
+
+                    } else {
 
                         Swal.fire({
                             text: "PDF generation failed",
-                            // icon: "error",
                         });
                     }
 
-                    // ✅ NAVIGATE AFTER PDF
-                    navigate("/Transactions/FrmPaymentList");
-                });
-            } else {
-                Swal.fire({
-                    text: result?.message || "Transaction failed.",
-                    confirmButtonColor: "#1e3a8a",
-                });
-            }
+                } catch (pdfErr) {
 
-        } catch (err) {
-            console.error("Submit error:", err);
+                    console.error("PDF ERROR:", pdfErr);
+
+                    Swal.close();
+
+                    Swal.fire({
+                        text: "PDF generation failed",
+                    });
+                }
+
+                navigate("/Transactions/FrmPaymentList");
+            });
+
+        } else {
+
             Swal.fire({
-                text: err.response?.data?.message || "Something went wrong!",
+                text: result?.message || "Transaction failed.",
                 confirmButtonColor: "#1e3a8a",
             });
         }
-    };
+
+    } catch (err) {
+
+        console.error("Submit error:", err);
+
+        Swal.fire({
+            text: err.response?.data?.message || "Something went wrong!",
+            confirmButtonColor: "#1e3a8a",
+        });
+    }
+};
 
 
     return (

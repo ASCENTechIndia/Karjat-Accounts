@@ -54,6 +54,7 @@ const FrmReceiptKarjat = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const refNo = location.state?.receiptNo;
+  const isEditMode = Boolean(refNo);
   const ulbId = user?.ulbId;
   const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -573,7 +574,7 @@ const FrmReceiptKarjat = () => {
 
       const paramStr = [
         TransDate,
-        InMode == 2 ? RefNo : values.pavtiPrakar,
+        InMode == 2 ? RefNo : values.sandarbhaKramank,
         recModeId,
         values.prashasakiyaVibhag || "0",
         0,
@@ -893,6 +894,7 @@ const FrmReceiptKarjat = () => {
                         value={values.pavtiPrakar}
                         onValueChange={(v) => setFieldValue("pavtiPrakar", v)}
                         className="w-full h-9"
+                        disabled={isEditMode}
                       >
                         <SelectTrigger className="w-full border border-gray-400 rounded-md h-9">
                           <SelectValue placeholder="-- निवडा --" />
@@ -921,6 +923,7 @@ const FrmReceiptKarjat = () => {
                         onChange={handleChange}
                         className="w-full h-9"
                         maxLength={20}
+                        disabled={isEditMode}
                       />
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -937,6 +940,7 @@ const FrmReceiptKarjat = () => {
                         value={values.sandarbhaDinank || null}
                         onChange={(d) => setFieldValue("sandarbhaDinank", d)}
                         className="w-full h-9"
+                        disabled={isEditMode}
                       />
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -949,6 +953,7 @@ const FrmReceiptKarjat = () => {
                         value={values.dvareAda}
                         onChange={handleChange}
                         className="w-full h-9"
+                        disabled={isEditMode}
                       />
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -965,6 +970,7 @@ const FrmReceiptKarjat = () => {
                           setFieldValue("mobaliKramank", val);
                         }}
                         className="w-full h-9"
+                        disabled={isEditMode}
                       />
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -979,6 +985,7 @@ const FrmReceiptKarjat = () => {
                         onChange={handleChange}
                         className="w-full h-9"
                         maxLength={30}
+                        disabled={isEditMode}
                       />
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -992,6 +999,7 @@ const FrmReceiptKarjat = () => {
                           setFieldValue("prashasakiyaVibhag", v)
                         }
                         className="w-full h-9"
+                        disabled={isEditMode}
                       >
                         <SelectTrigger className="w-full border border-gray-400 rounded-md h-9">
                           <SelectValue placeholder="-- विकल्प निवडा --" />
@@ -1018,6 +1026,7 @@ const FrmReceiptKarjat = () => {
                         value={values.shera}
                         onChange={handleChange}
                         className="w-full h-9"
+                        disabled={isEditMode}
                       />
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -1029,6 +1038,7 @@ const FrmReceiptKarjat = () => {
                         value={values.anudanKramank}
                         onValueChange={(v) => setFieldValue("anudanKramank", v)}
                         className="w-full h-9"
+                        disabled={isEditMode}
                       >
                         <SelectTrigger className="w-full border border-gray-400 rounded-md h-9">
                           <SelectValue placeholder="-- निवडा --" />
@@ -1046,6 +1056,7 @@ const FrmReceiptKarjat = () => {
                       <Select
                         value={values.department}
                         onValueChange={(v) => setFieldValue("department", v)}
+                        disabled={isEditMode}
                       >
                         <SelectTrigger className="w-full border rounded-md">
                           <SelectValue placeholder="-- विकल्प निवडा --" />
@@ -1112,7 +1123,7 @@ const FrmReceiptKarjat = () => {
                                       onChange={(val) =>
                                         setFieldValue("subLedger", val.value)
                                       }
-                                      disabled={ledgerLoading}
+                                      disabled={ledgerLoading || isEditMode}
                                       placeholder={
                                         ledgerLoading ? "Loading..." : ""
                                       }
@@ -1131,6 +1142,7 @@ const FrmReceiptKarjat = () => {
                                       value={values.rowAmount}
                                       onChange={handleChange}
                                       className="w-full border border-gray-400 rounded-md h-9 text-right"
+                                      disabled={isEditMode}
                                     />
                                   ) : (
                                     Number(row.amount).toFixed(2)
@@ -1155,6 +1167,7 @@ const FrmReceiptKarjat = () => {
                                       size="sm"
                                       onClick={() => handleDeleteRow(index)}
                                       className="h-7 px-3 text-xs"
+                                      disabled={isEditMode}
                                     >
                                       Delete
                                     </Button>
@@ -1208,6 +1221,7 @@ const FrmReceiptKarjat = () => {
                             checked={values.bharnyachePrakar === mode}
                             onChange={handleChange}
                             className="text-blue-600 focus:ring-blue-500 h-4 w-4"
+                            disabled={isEditMode}
                           />
                           <span className="text-sm font-medium text-slate-700 capitalize">
                             {mode === "rokh" && "रोख"}

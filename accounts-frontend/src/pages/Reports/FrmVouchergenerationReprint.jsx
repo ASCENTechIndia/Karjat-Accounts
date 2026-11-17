@@ -152,10 +152,8 @@ const FrmVouchergenerationReprint = () => {
 
       if (Number(ulbId) == 1150) {
         const payload = {
-          fromDate: formatDateForAPI(values.fromDate),
-          toDate: formatDateForAPI(values.toDate),
           ulbId: Number(ulbId),
-          billNo: Number(row.SYSTEMBILLNO),
+          refno: Number(row.REFNO),
         };
 
         console.log("ULB 1150 PDF Payload:", payload);

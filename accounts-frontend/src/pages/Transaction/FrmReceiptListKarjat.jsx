@@ -107,7 +107,7 @@ const fetchReceiptList = async () => {
       date: item.TRNSDATE
         ? new Date(item.TRNSDATE).toLocaleDateString("en-GB")
         : "",
-      voucherNo: item.DOCNO,
+      voucherNo: item.OTHERRECNO,
       type: item.TRNSTYPE,
       zone: item.ZONENAME,
       amount: item.AMOUNT,

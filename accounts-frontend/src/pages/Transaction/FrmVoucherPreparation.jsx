@@ -864,18 +864,35 @@ const FrmVoucherPreparation = () => {
         didOpen: () => Swal.showLoading(),
       });
 
-      const res = await axios.post(
-        `${BASE_URL}/api/FrmVoucherPreparreprint/voucher-details-pdf`,
-        {
-          refNo: Number(refNo),
-          corp_id: Number(ulbId),
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
+      let res;
+
+      if(ulbId == 1150){
+          res = await axios.post(
+          `${BASE_URL}/api/RptPartyBillPayment/generate-form63-pdf`,
+          {
+            refNo: Number(refNo),
+            ulbId: Number(ulbId),
           },
-        }
-      );
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+      }else {
+         res = await axios.post(
+          `${BASE_URL}/api/FrmVoucherPreparreprint/voucher-details-pdf`,
+          {
+            refNo: Number(refNo),
+            corp_id: Number(ulbId),
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+      }
 
       loader.close();
 

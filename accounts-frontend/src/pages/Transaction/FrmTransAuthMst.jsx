@@ -227,7 +227,7 @@ const FrmTransAuthMst = () => {
           text: message,
           confirmButtonText: "ठीक आहे",
         });
-        if(ulbId == 930 || ulbId == 1750 ) {
+        if(ulbId == 930 || ulbId == 1750 || ulbId == 1150 ) {
           const transNo = extractTransactionNumber(message);
           await generatePDF(voucherData, transNo);
         }
@@ -277,7 +277,7 @@ const FrmTransAuthMst = () => {
 
       console.log("Generating PDF for:", { currentUlbId, transTypeId, refNo });
 
-      if (currentUlbId === 930 || currentUlbId === 1750 ) {
+      if (currentUlbId === 930 || currentUlbId === 1750 || currentUlbId === 1150 ) {
         if (transTypeId === 1) {
           console.log("Calling receipt-pdf API...");
           const res = await axios.post(
