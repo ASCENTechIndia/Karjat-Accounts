@@ -300,8 +300,81 @@ async function getVoucherGenerationPrintRepo(payload) {
   };
 }
 
+
+const getVoucherDetailsNew = async (transNo, ulbid) => {
+  console.log("transNo ", transNo);
+
+  try {
+    // First Query - Existing Voucher Details
+    const query = `
+      SELECT *
+      FROM vw_vchgendtlsrpt_details
+      WHERE transno = :transNo
+    `;
+
+
+     const bindParams1 = {
+      transNo: transNo,
+    };
+
+    // Second Query - Dummy Budget View
+    const query2 = `
+     with acc_payment as
+      (
+      select sum(amount) amount,num_transdet_accno from (
+      select     sum(num_transdet_amount) amount,num_transdet_accno from aoac_transdet_def
+      inner join aoac_trans_def on num_transdet_transno=num_trans_transno
+      where num_trans_trnstypeid in (3,4)  
+      and num_trans_ulbid=1150 and num_trans_sourceid not in (6)
+      group by num_transdet_accno
+      union all
+      select sum(num_vchtransbal_totalamt) amount,num_vchtransbal_accno num_transdet_accno from aoac_vchtransbal_def
+      where num_vchtransbal_ulbid=1150 and --date_vchtransbal_trnsdate<(sysdate)-1 and 
+      num_vchtransbal_vchtransbalno not in (:transNo)
+      group by num_vchtransbal_accno
+      )group by num_transdet_accno
+      )
+      select 
+      AWs.objectcode budget_code,aws.budgetamt budget_amount,nvl(amount,0) previous_expenditure,num_vchprepmst_totalamt current_due,
+      nvl(amount,0)+num_vchprepmst_totalamt total_expenditure,aws.budgetamt-(nvl(amount,0)+num_vchprepmst_totalamt) balance_amount,
+        num_vchgenmst_trnsno vchgennno
+      from  aoac_vchgenmst_def  VG 
+      Inner Join aoac_vchprepmst_def VP  On VP.num_vchprepmst_refno=VG.num_vchgenmst_refno and num_vchpremst_ulbid=num_vchgenmst_ulbid
+      Inner Join accountview_web AWs  on AWs.accno =VG.num_vchgenmst_draccno  and AWs.glcode =  VG.num_vchgenmst_drgl and VG.num_vchgenmst_ulbid=AWs.ulbid
+      left join acc_payment on num_transdet_accno=VG.num_vchgenmst_draccno
+      where num_vchgenmst_trnsno in (:transNo)  and  num_vchgenmst_ulbid= :ulbid
+    `;
+     
+
+    const bindParams2 = {
+      transNo: transNo,
+      ulbid: ulbid,
+    };
+
+    // Execute both queries
+    const [result, budgetResult] = await Promise.all([
+      executeQuery(query, bindParams1),
+      executeQuery(query2, bindParams2),
+    ]);
+
+    console.log("Voucher Result:", result);
+    console.log("Budget Result:", budgetResult);
+
+    return {
+      voucherDetails: result,
+      budgetDetails: budgetResult,
+    };
+
+  } catch (err) {
+    console.error("Error in getVoucherDetails:", err);
+    throw err;
+  }
+};
+
+
 module.exports = {
   getVoucherGenerationReprintRepo,
   getVoucherGenerationReprintRepo1,
   getVoucherGenerationPrintRepo,
+  getVoucherDetailsNew
 };

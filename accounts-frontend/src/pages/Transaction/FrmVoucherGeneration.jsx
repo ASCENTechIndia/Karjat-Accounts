@@ -1684,7 +1684,7 @@ const FrmVoucherGeneration = () => {
       let res;
 
       if(ulbId == 1150){
-        const res = await axios.post(
+         res = await axios.post(
           `${BASE_URL}/api/FrmVouchergenerationReprint/reprint-pdf`,
           {
             ulbId: Number(ulbId),
@@ -1697,7 +1697,7 @@ const FrmVoucherGeneration = () => {
           },
         );
       } else{
-      const res = await axios.post(
+         res = await axios.post(
           `${BASE_URL}/api/FrmVoucherGeneration/counter-voucher-generation-pdf`,
           {
             ulbId: Number(ulbId),
@@ -1972,11 +1972,42 @@ const FrmVoucherGeneration = () => {
       Swal.close();
 
       if (res.data?.success) {
+        // const msg = res.data?.errorMsg || "";
+
+        // const transactionMatch = msg.match(/Transaction\s*No\.?\s*:?\s*(\d+)/i);
+
+        // const transactionNo = transactionMatch?.[1];
+
         const msg = res.data?.errorMsg || "";
 
-        const transactionMatch = msg.match(/Transaction\s*No\.?\s*:?\s*(\d+)/i);
+        // Extract Voucher Number
+        const voucherMatch = msg.match(
+          /Vocher\s*No\.?\s*:\s*(\d+)/i
+        );
+
+        const voucherNo = voucherMatch?.[1];
+
+        // Extract Transaction Number
+        const transactionMatch = msg.match(
+          /Transaction\s*No\.?\s*:\s*(\d+)/i
+        );
 
         const transactionNo = transactionMatch?.[1];
+
+        // Select PDF reference number based on ULB
+        const pdfRefNo =
+          Number(ulbId) === 1150
+            ? voucherNo
+            : transactionNo;
+
+        if (!pdfRefNo) {
+          Swal.fire(
+            "Error",
+            "Required voucher/transaction number not found.",
+            "error"
+          );
+          return;
+        }
 
         if (!transactionNo) {
           Swal.fire(
@@ -1998,7 +2029,7 @@ const FrmVoucherGeneration = () => {
 
         // Generate PDF using Transaction/Reference Number
         if (Number(ulbId) !== 870) {
-          await handlePrintPDF(transactionNo);
+          await handlePrintPDF(pdfRefNo);
         }
 
         formikHelpers.resetForm();

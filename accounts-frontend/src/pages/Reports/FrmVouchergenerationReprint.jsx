@@ -154,6 +154,7 @@ const FrmVouchergenerationReprint = () => {
         const payload = {
           ulbId: Number(ulbId),
           refno: Number(row.REFNO),
+          transNo: Number(row.TRANSNO),
         };
 
         console.log("ULB 1150 PDF Payload:", payload);

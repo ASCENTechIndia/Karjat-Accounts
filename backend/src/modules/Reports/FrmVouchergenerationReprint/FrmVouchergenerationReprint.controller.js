@@ -99,7 +99,7 @@ exports.getVoucherGenerationPrint = asyncHandler(async (req, res) => {
 exports.getVoucherGenerationReprintPDF = asyncHandler(async (req, res) => {
   console.log("📥 Reprint PDF Request Body:", req.body);
 
-  const { ulbId, refno } = req.body;
+  const { ulbId, refno, transNo } = req.body;
 
 
   if (!ulbId) {
@@ -108,10 +108,19 @@ exports.getVoucherGenerationReprintPDF = asyncHandler(async (req, res) => {
 
   const payload = {
     ulbId,
-    refno
+    refno,
+    transNo,
   };
 
   const data = await service.getVoucherGenerationReprintService1(payload);
+
+  const detailsResult  = await service.getVoucherDetailssService(refno, ulbId);
+  console.log("detailsResult", detailsResult);
+  const details = detailsResult.voucherDetails.rows || [];
+
+  const budgetResult = detailsResult.budgetDetails.rows || [];
+
+
 
   if (!data.data || !data.data.length) {
     throw new AppError("No records found", 404);
@@ -136,12 +145,17 @@ exports.getVoucherGenerationReprintPDF = asyncHandler(async (req, res) => {
 
   const vouchers = Array.from(groupedByVoucher.values());
 
+  console.log("details: ", details);
+  console.log("budgetResult: ", budgetResult);
+
   // PDF GENERATE
   const pdf = await generateVoucherGenerationReprintPDF({
     vouchers,
     corporationName: corpInfo.ABC_MUNICIPAL_TEXT || "",
     corporationLogo: corpInfo.ULBLOGO || "",
     ulbId: payload.ulbId,
+    details,
+    budgetResult
   });
 
   const baseUrl = `${req.protocol}://${req.get("host")}`;
@@ -151,5 +165,23 @@ exports.getVoucherGenerationReprintPDF = asyncHandler(async (req, res) => {
     fileName: pdf.fileName,
     pdfUrl: `${baseUrl}/pdf/${path.basename(pdf.filePath)}`,
     data: data.data,
+  });
+});
+
+exports.getVoucherDetailss = asyncHandler(async (req, res) => {
+  const result = await service.getVoucherDetailssService(req.body);
+
+  if (!result.rows || result.rows.length === 0) {
+    return res.json({
+      success: false,
+      message: "No records found",
+      data: result,
+    });
+  }
+
+  return res.json({
+    success: true,
+    message: "Voucher details fetched successfully",
+    data: result,
   });
 });

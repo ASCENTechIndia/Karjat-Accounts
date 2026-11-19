@@ -36,8 +36,18 @@ async function getVoucherGenerationPrintService(payload) {
   };
 }
 
+const getVoucherDetailssService = async (transNo, ulbid) => {
+
+  if (!transNo) {
+    throw new Error("Transaction Number is required");
+  }
+
+  return await repo.getVoucherDetailsNew(transNo, ulbid);
+};
+
 module.exports = {
   getVoucherGenerationReprintService,
 getVoucherGenerationReprintService1,
   getVoucherGenerationPrintService,
+  getVoucherDetailssService
 };
