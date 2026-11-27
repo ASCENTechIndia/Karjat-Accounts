@@ -164,6 +164,7 @@ app.use("/api/FrmEmployeeAccountSummary", require("./modules/Reports/FrmBudgetRe
 app.use("/api/employee-status", require("./modules/Master/FrmEmpStatusUpdate/empStatusUpdate.route"));
 app.use("/api/FrmBroadSheetCreditReport", require("./modules/Reports/FrmBroadSheetCreditReport/FrmBroadSheetCreditReport.routes"));
 app.use("/api/RptPartyBillPayment", require("./modules/Reports/RptPartyBillPayment/RptPartyBillPayment.routes"));
+app.use("/api/FrmNamuna56", require("./modules/Reports/FrmNamuna56/FrmNamuna56.route"));
 
 app.use(errorMiddleware);
 
