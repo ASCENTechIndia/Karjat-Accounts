@@ -261,7 +261,7 @@ const getReceiptDetailsPdfRepo = (refno, ulbid) =>
         AND ROWNUM = 1
     ) AS deptname
 FROM VW_Receiptdetails vr
-INNER JOIN
+LEFT JOIN
 (
     SELECT
         var_accmpdet_accno,
