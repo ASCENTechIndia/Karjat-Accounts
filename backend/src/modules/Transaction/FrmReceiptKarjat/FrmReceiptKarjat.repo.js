@@ -210,11 +210,10 @@ const getReceiptListKarjat = async ({
       ON rdesc.num_receiptdesc_refno =
          rmst.num_receiptmst_refno
 
-    WHERE rmst.var_receiptmst_authstatus IS NULL
-      AND rmst.num_receiptmst_ulbid = :ulbId
+    WHERE rmst.num_receiptmst_ulbid = :ulbId
       AND rmst.var_receiptmst_insby = :userId
 
-    ORDER BY rmst.num_receiptmst_refno
+    ORDER BY rmst.num_receiptmst_refno desc
   `;
 
   const bindParams = {

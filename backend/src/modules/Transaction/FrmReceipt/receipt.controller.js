@@ -94,7 +94,16 @@ exports.getReceiptPDF = asyncHandler(async (req, res) => {
     corporationName: corpInfo.ABC_MUNICIPAL_TEXT || "",
     corporationLogo: corpInfo.ULBLOGO || "",
     transNo: payload.transNo,
-    userId: payload.userId
+    userId: payload.userId,
+    receiptType: payload.receiptType,
+    mode: payload.mode || "",
+    ifscCode:         payload.ifscCode         || "",
+    bankName:         payload.bankName         || "",
+    branchName:       payload.branchName       || "",
+    bankId:           payload.bankId           || "",
+    branchId:         payload.branchId         || "",
+    instrumentNumber: payload.instrumentNumber || "",
+    instrumentDate:   payload.instrumentDate   || "",
   });
 
   const baseUrl = `${req.protocol}://${req.get("host")}`;

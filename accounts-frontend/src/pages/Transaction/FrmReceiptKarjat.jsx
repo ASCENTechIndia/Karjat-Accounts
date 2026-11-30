@@ -338,6 +338,79 @@ const FrmReceiptKarjat = () => {
     }
   };
 
+  const handlePrint = async (values, printRefNo) => {
+
+    const finalRefNo = printRefNo ?? refNo;
+
+  Swal.fire({
+    title: "Generating...",
+    text: "Please wait",
+    allowOutsideClick: false,
+    didOpen: () => {
+      Swal.showLoading();
+    },
+  });
+
+  try {
+    const isCheque = values.bharnyachePrakar === "dhanadesh";
+
+    const selectedReceiptType = receiptTypes.find(
+      (t) => t.NUM_REC_TYPE_ID.toString() === String(values.pavtiPrakar),
+    );
+
+    const pdfPayload = {
+      refno: String(finalRefNo).trim(),
+      ulbid: Number(ulbId),
+      receiptTypeId: values.pavtiPrakar,
+      receiptType:
+        selectedReceiptType?.VAR_REC_TYPE || values.pavtiPrakar || "",
+      mode: values.bharnyachePrakar,
+      ifscCode: isCheque ? values.ifscCode || "" : "",
+      bankName: isCheque ? values.bankName || "" : "",
+      branchName: isCheque ? values.branchName || "" : "",
+      bankId: isCheque ? values.bankId || "" : "",
+      branchId: isCheque ? values.branchId || "" : "",
+      instrumentNumber: isCheque
+        ? values.chequeinstrumentNumber || ""
+        : "",
+      instrumentDate:
+        isCheque && values.chequeinstrumentDate
+          ? getLocalDateString(values.chequeinstrumentDate)
+          : "",
+    };
+
+    console.log("Receipt PDF Payload (Print):", pdfPayload);
+
+    const pdfRes = await axios.post(
+      `${BASE_URL}/api/Receipt/receipt-pdf`,
+      pdfPayload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!pdfRes.data?.success) {
+      throw new Error(
+        pdfRes.data?.errorMsg || "Receipt PDF generation failed",
+      );
+    }
+
+    Swal.close();
+
+    if (pdfRes.data?.pdfUrl) {
+      window.open(pdfRes.data.pdfUrl, "_blank");
+    }
+  } catch (err) {
+    console.error("PRINT ERROR:", err);
+    Swal.fire({
+      text: "Error while printing",
+      confirmButtonColor: "#1e3a8a",
+    });
+  }
+};
+
   const handleSave = async (values, resetForm) => {
     const hasDraftData = values.subLedger && values.rowAmount;
     const selectedHead = ledgerOptions.find(
@@ -656,22 +729,38 @@ const FrmReceiptKarjat = () => {
 
       console.log("Submitting Payload:", payload);
 
+      
       const res = await axios.post(
         `${BASE_URL}/api/Receipt/receiptInsertUpdate`,
         payload,
         {
           headers: { Authorization: `Bearer ${token}` },
-        },
+        }
       );
 
-      Swal.close();
+    
+      // Check procedure API response
+      if (!res.data?.ok) {
+        throw new Error(
+          res.data?.message || "Receipt submission failed"
+        );
+      }
 
-      Swal.fire({
-        text: res.data?.data?.message || "पावती यशस्वीरित्या जतन केली गेली!",
-        confirmButtonColor: "#1e3a8a",
-      }).then(() => {
-        navigate("/Transactions/FrmReceiptListKarjat");
-      });
+      // Get generated receipt reference number
+      const responseData = res.data?.data || {};
+      const generatedRefNo = responseData.refNo || (isEditMode ? refNo : null);
+
+      if (!generatedRefNo) {
+        throw new Error(
+          "Receipt saved, but reference number was not returned."
+        );
+      }
+
+      console.log("Generated Receipt RefNo:", generatedRefNo);
+
+      await handlePrint(values, generatedRefNo);
+      navigate("/Transactions/FrmReceiptListKarjat");
+
     } catch (err) {
       console.error("SAVE ERROR:", err);
       Swal.fire({ text: "Error while saving", confirmButtonColor: "#1e3a8a" });
@@ -1451,6 +1540,18 @@ const FrmReceiptKarjat = () => {
                   </div>
 
                   <div className="flex justify-center gap-3 pt-6 border-t border-gray-200">
+
+                     {isEditMode && (
+                     <Button
+                        type="button"
+                        onClick={() => handlePrint(values)}
+                        disabled={isSubmitting || !refNo}
+                        className="bg-green-700 text-white hover:bg-green-600"
+                      >
+                        प्रिंट करा
+                      </Button>
+                    )}
+
                     <Button
                       type="submit"
                       disabled={isSubmitting}

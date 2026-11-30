@@ -1,260 +1,618 @@
+
+
+
+
 <!doctype html>
-<html>
+<html lang="mr">
 <head>
 <meta charset="UTF-8" />
 <style>
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 11px;
-  margin: 0;
-  padding: 15px;
-}
+  @page {
+    size: A4 portrait;
+   margin: 5mm;
+  }
 
-/* OUTER BORDER */
-.wrapper {
-  border: 1px solid #000;
-  padding: 3px;
-}
+  * {
+    box-sizing: border-box;
+  }
 
-/* COMMON */
-.bold { font-weight: bold; }
-.center { text-align: center; }
-.right { text-align: right; }
+  body {
+    font-family: "Noto Sans Devanagari", Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    margin: 0;
+    padding: 0;
+    color: #000;
+    line-height: 1.25;
+  }
 
-/* ================= HEADER ================= */
-.header {
-  border-bottom: 1px solid #000;
-}
+  .receipt-copy {
+    border: 0.8px solid #000;
+    width: 100%;
+  }
 
-.header-row {
-  display: flex;
-  align-items: center;
-  border-bottom: 1px solid #000;
-}
+  .receipt-copy + .receipt-copy {
+    margin-top: 8px;
+  }
 
-.logo {
-  width: 90px;
-  border-right: 1px solid #000;
-  text-align: center;
-}
+  /* HEADER */
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 4px 6px 2px 6px;
+  }
 
-.logo img {
-  width: 70px;
-}
+  .logo-box {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+  }
 
-.title-block {
-  flex: 1;
-  text-align: center;
-}
+  .logo-box img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+  }
 
-.title {
-  font-size: 18px;
-  font-weight: bold;
-}
+  .title-center {
+    flex: 1;
+    text-align: center;
+    padding: 0 6px;
+  }
 
-.form {
-  width: 120px;
-  text-align: right;
-  padding-right: 10px;
-}
+  .org-name {
+    font-size: 12px;
+    font-weight: bold;
+  }
 
-/* ================= INFO ================= */
-.info {
-  display: flex;
-  border-bottom: 1px solid #000;
-}
+  .form-no {
+    font-size: 9px;
+    margin-top: 1px;
+  }
 
-.info-left {
-  flex: 1;
-  padding: 5px;
-}
+  .rule-ref {
+    font-size: 8.5px;
+    margin-top: 1px;
+  }
 
-.info-right {
-  width: 260px;
-  border-left: 1px solid #000;
-  padding: 5px;
-  text-align: right;
-  line-height: 1.8;
-}
+  .sub-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1px 6px 4px 6px;
+    font-size: 8.5px;
+    font-weight: bold;
+  }
 
-/* ================= ACCOUNT ================= */
-.account {
-  border-bottom: 1px solid #000;
-  padding: 5px;
-}
+  .receipt-label {
+    font-size: 9.5px;
+    font-weight: bold;
+    text-align: center;
+  }
 
-.account-name {
-  padding-left: 20px;
-  margin-top: 5px;
-}
+  /* 3-COL META BAR */
+  .meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
 
-/* ================= TABLE ================= */
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
+  .meta-table th,
+  .meta-table td {
+    border-top: 0.7px solid #000;
+    border-bottom: 0.7px solid #000;
+    border-right: 0.7px solid #000;
+    padding: 2.5px 6px;
+    text-align: center;
+    font-size: 8.5px;
+  }
 
-.table th, .table td {
-  border: 1px solid #000;
-  padding: 3px;
-}
+  .meta-table th:last-child,
+  .meta-table td:last-child {
+    border-right: none;
+  }
 
-.table th {
-  text-align: center;
-  font-weight: bold;
-}
+  .meta-table th {
+    font-weight: bold;
+  }
 
-.table td {
-  height: 28px;
-}
+  /* RECEIVED FROM & NARRATION */
+  .party-narration {
+    padding: 3px 6px 4px 6px;
+    border-bottom: 0.7px solid #000;
+    font-size: 8.5px;
+  }
 
-.total-row td {
-  font-weight: bold;
-}
+  .kv-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 2px;
+  }
 
-/* ================= FOOTER ================= */
-.footer {
-  border-top: 1px solid #000;
-}
+  .kv-row:last-child {
+    margin-bottom: 0;
+  }
 
-.words {
-  padding: 8px;
-  border-bottom: 1px solid #000;
-  font-weight: bold;
-}
+  .kv-label {
+    width: 82px;
+    flex-shrink: 0;
+    font-weight: bold;
+  }
 
-.sign {
-  text-align: right;
-  padding: 40px 20px 20px;
-}
-/* FOOTER BOTTOM FLEXBOX LAYOUT */
-.footer-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding: 10px;
-}
+  .kv-colon {
+    width: 10px;
+    flex-shrink: 0;
+    font-weight: bold;
+  }
 
-.footer-left,
-.footer-center {
-  font-size: 10px;
-}
+  .kv-val {
+    flex: 1;
+    font-weight: bold;
+    word-break: break-word;
+  }
 
-.footer-center {
-  text-align: center;
-}
+  /* MAIN ITEMS TABLE */
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .items-table th,
+  .items-table td {
+    border-bottom: 0.7px solid #000;
+    border-right: 0.7px solid #000;
+    padding: 3px 5px;
+    font-size: 8.5px;
+    vertical-align: middle;
+  }
+
+  .items-table th:last-child,
+  .items-table td:last-child {
+    border-right: none;
+  }
+
+  .items-table th {
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .items-table td.center {
+    text-align: center;
+  }
+
+  .items-table td.right {
+    text-align: right;
+    font-weight: bold;
+  }
+
+  .items-table td.bold {
+    font-weight: bold;
+  }
+
+  /* AMOUNT IN WORDS & TOTAL ROW */
+  .words-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 0.7px solid #000;
+    font-size: 8.5px;
+    font-weight: bold;
+  }
+
+  .words-cell {
+    flex: 1;
+    padding: 3px 6px;
+    border-right: 0.7px solid #000;
+  }
+
+  .total-label-cell {
+    width: 185px;
+    text-align: right;
+    padding: 3px 6px;
+    border-right: 0.7px solid #000;
+  }
+
+  .total-val-cell {
+    width: 105px;
+    text-align: right;
+    padding: 3px 5px;
+  }
+
+  /* PAYMENT MODE TABLE */
+  .pay-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .pay-table th,
+  .pay-table td {
+    border-bottom: 0.7px solid #000;
+    border-right: 0.7px solid #000;
+    padding: 3px 5px;
+    font-size: 8.5px;
+    vertical-align: middle;
+  }
+
+  .pay-table th:last-child,
+  .pay-table td:last-child {
+    border-right: none;
+  }
+
+  .pay-table th {
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .pay-table td.center {
+    text-align: center;
+  }
+
+  .pay-table td.right {
+    text-align: right;
+    font-weight: bold;
+  }
+
+  /* QR & SIGNATURE FOOTER */
+  .bottom-sign-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 8px 10px 6px 8px;
+    min-height: 82px;
+  }
+
+  .qr-box {
+    width: 66px;
+    height: 66px;
+  }
+
+  .qr-box img {
+    width: 66px;
+    height: 66px;
+    object-fit: contain;
+  }
+
+  .sign-block {
+    text-align: center;
+    font-size: 8.5px;
+    line-height: 1.45;
+  }
+
+  .sign-title {
+    font-weight: bold;
+    margin-bottom: 14px;
+  }
+
+  .sign-name {
+    font-weight: bold;
+  }
+
+  .print-date {
+    font-size: 8px;
+  }
+
+  /* RECEIVED FROM & NARRATION */
+  .party-narration {
+    padding: 0;
+    border-bottom: 0.7px solid #000;
+    font-size: 8.5px;
+  }
+
+  .kv-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 0.7px solid #000;
+  }
+
+  .kv-row:last-child {
+    border-bottom: none;
+  }
+
+  .kv-label {
+    width: 82px;
+    flex-shrink: 0;
+    font-weight: bold;
+    padding: 3px 6px;
+    border-right: 0.7px solid #000;
+  }
+
+  .kv-colon {
+    width: 16px;
+    flex-shrink: 0;
+    font-weight: bold;
+    padding: 3px 0;
+    text-align: center;
+  }
+
+  .kv-val {
+    flex: 1;
+    font-weight: bold;
+    padding: 3px 6px 3px 2px;
+    word-break: break-word;
+  }
 </style>
 </head>
-
 <body>
 
-<div class="wrapper">
-
-  <!-- HEADER -->
-  <div class="header">
-    <div class="header-row">
-      <div class="logo">
-        <img src="{{logo}}" />
+  <!-- ==================== COPY 1: ग्राहक प्रत ==================== -->
+  <div class="receipt-copy">
+    <div class="header-top">
+      <div class="logo-box">
+        <img src="{{logo}}" alt="Left Logo" />
       </div>
 
-      <div class="title-block">
-        <div class="title">{{corporationName}}</div>
-        <div>लेखा विभाग</div>
-        <div class="bold">पावती</div>
+      <div class="title-center">
+        <div class="org-name">{{corporationName}}</div>
+        <div class="form-no">नमुना क्रमांक ५४</div>
+        <div class="rule-ref">(नियम क्रमांक ७४, ८०, ४७६ पहा)</div>
       </div>
 
-      <div class="form">Form Gen-8</div>
-    </div>
-
-    <!-- INFO -->
-    <div class="info">
-      <div class="info-left">
-        <b>प्रभाग</b> : {{zone}} </br>
-        <b>विभाग</b> : {{deptname}}
-      </div>
-
-      <div class="info-right">
-        <b>पावती क्रमांक</b> : {{refno}}<br/>
-        <b>व्यवहार क्र.</b> : {{transNo}}<br/>
-        <b>पावती दिनांक</b> : {{date}}<br/>
-        <b>व्यवहार प्रकार</b> : {{trnstype}}
+      <div class="logo-box">
+        <!-- <img src="{{rightLogo}}" alt="Right Logo" /> -->
       </div>
     </div>
 
-    <!-- ACCOUNT -->
-  <div class="account">
-      <div><b>खाते क्रमांक व नाव</b> : {{rows.[0].accno}}-{{rows.[0].accname}}</div>
+    <div class="sub-meta-row">
+      <span>आर्थिक वर्ष:{{financialYear}}</span>
+      <span class="receipt-label">पावती</span>
+      <span>ग्राहक प्रत</span>
+    </div>
+
+    <table class="meta-table">
+      <thead>
+        <tr>
+          <th style="width: 34%;">पावती क्रमांक</th>
+          <th style="width: 33%;">लेखा विभाग</th>
+          <th style="width: 33%;">पावती दिनांक</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>{{refno}}</b></td>
+          <td><b>{{receiptType}}</b></td>
+          <td><b>{{date}}</b></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- <div class="party-narration ">
+      <div class="kv-row">
+        <div class="kv-label">कडून मिळाले</div>
+        <div class="kv-colon">:</div>
+        <div class="kv-val">{{receivedFrom}}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-label">विवरण</div>
+        <div class="kv-colon">:</div>
+        <div class="kv-val">{{remarks}}</div>
+      </div>
+    </div> -->
+
+    <div class="party-narration">
+      <div class="kv-row">
+        <div class="kv-label">कडून मिळाले</div>
+        <div class="kv-colon">:</div>
+        <div class="kv-val">{{receivedFrom}}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-label">विवरण</div>
+        <div class="kv-colon">:</div>
+        <div class="kv-val">{{remarks}}</div>
+      </div>
+    </div>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width: 14%;">अर्ज क्रमांक</th>
+          <th style="width: 14%;">अर्जाची तारीख</th>
+          <th style="width: 18%;">लेखा संहिता</th>
+          <th style="width: 36%;">तपशील</th>
+          <th style="width: 18%;">वसूल रक्कम</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each rows}}
+        <tr>
+          <td class="center">{{appNo}}</td>
+          <td class="center">{{appDate}}</td>
+          <td class="center bold">{{taxac}}</td>
+          <td class="bold">{{taxname}}</td>
+          <td class="right">{{amount}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+
+    <div class="words-total-row">
+      <div class="words-cell">रुपये अक्षरी : {{amountWords}}</div>
+      <div class="total-label-cell">एकूण रक्कम</div>
+      <div class="total-val-cell">{{total}}</div>
+    </div>
+
+    <table class="pay-table">
+      <thead>
+        <tr>
+          <th style="width: 14%;">वसूली प्रकार</th>
+          <th style="width: 14%;">इन्स्ट्रुमेंट नंबर</th>
+          <th style="width: 18%;">इन्स्ट्रुमेंट दिनांक</th>
+          <th style="width: 36%;">बँकेचे नाव</th>
+          <th style="width: 18%;">रक्कम</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each payments}}
+        <tr>
+          <td class="center bold">{{mode}}</td>
+          <td class="center">{{instrumentNumber}}</td>
+          <td class="center">{{instrumentDate}}</td>
+          <td>{{bankName}}</td>
+          <td class="right">{{paidAmount}}</td>
+        </tr>
+        {{else}}
+        <tr>
+          <td class="center bold">रोख</td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td></td>
+          <td class="right">{{total}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+
+    <div class="bottom-sign-box">
+      <div class="qr-box">
+      </div>
+
+      <div class="sign-block">
+        <div class="sign-title">प्राप्तकर्त्याची स्वाक्षरी</div>
+        <div class="sign-name">{{signatoryName}}</div>
+        <div class="print-date">मुद्रण दिनांक:{{printTimestamp}}</div>
+      </div>
     </div>
   </div>
 
-  <!-- TABLE -->
-  <table class="table">
-    <thead>
-      <tr>
-        <th style="width:40px">अ.क्र.</th>
-        <th style="width:100px">लेख संकेतांक</th>
-        <th>लेख शीर्ष नाव</th>
-        <th style="width:90px">तपशील</th>
-        <th style="width:80px">पार्टी कोड</th>
-        <th style="width:120px">पार्टीचे नाव</th>
-        <th style="width:100px">देय रक्कम</th>
-      </tr>
-    </thead>
+  <!-- ==================== COPY 2: कार्यालयाची प्रत ==================== -->
+  <div class="receipt-copy">
+    <div class="header-top">
+      <div class="logo-box">
+        <img src="{{logo}}" alt="Left Logo" />
+      </div>
 
-    <tbody>
-      {{#each rows}}
-      <tr>
-        <td class="center">{{sr}}</td>
-        <td class="center">{{taxac}}</td>
-        <td>{{taxname}}</td>
-        <td class="center">{{remarks}}</td>
-        <td class="center">{{partycode}}</td>
-        <td>{{party}}</td>
-        <td class="right">{{amount}}</td>
-      </tr>
-      {{/each}}
+      <div class="title-center">
+        <div class="org-name">{{corporationName}}</div>
+        <div class="form-no">नमुना क्रमांक ५४</div>
+        <div class="rule-ref">(नियम क्रमांक ७४, ८०, ४७६ पहा)</div>
+      </div>
 
-      <tr class="total-row">
-        <td colspan="6" class="right">एकूण रक्कम</td>
-        <td class="right">{{total}}</td>
-      </tr>
-      <tr class="total-row">
-        <td colspan="6" class="right">सुट रक्कम</td>
-        <td class="right">{{discount}}</td>
-      </tr>
-      <tr class="total-row">
-        <td colspan="6" class="right">एकूण वसूल रक्कम</td>
-        <td class="right">{{netTotal}}</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <!-- FOOTER -->
-  <!-- FOOTER -->
-  <div class="footer">
-    <div class="words">
-      रक्कम (अक्षरात) : {{amountWords}}
+      <div class="logo-box">
+        <!-- <img src="{{rightLogo}}" alt="Right Logo" /> -->
+      </div>
     </div>
 
-    <div class="footer-bottom">
-      <!-- LEFT: User ID -->
-      <div class="footer-left">
-        <b>User ID:</b> {{userId}}
+    <div class="sub-meta-row">
+      <span>आर्थिक वर्ष:{{financialYear}}</span>
+      <span class="receipt-label">पावती</span>
+      <span>कार्यालयाची प्रत</span>
+    </div>
+
+    <table class="meta-table">
+      <thead>
+        <tr>
+          <th style="width: 34%;">पावती क्रमांक</th>
+          <th style="width: 33%;">लेखा विभाग</th>
+          <th style="width: 33%;">पावती दिनांक</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>{{refno}}</b></td>
+          <td><b>{{receiptType}}</b></td>
+          <td><b>{{date}}</b></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- <div class="party-narration">
+      <div class="kv-row">
+        <div class="kv-label">कडून मिळाले</div>
+        <div class="kv-colon">:</div>
+        <div class="kv-val">{{receivedFrom}}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-label">विवरण</div>
+        <div class="kv-colon">:</div>
+        <div class="kv-val">{{remarks}}</div>
+      </div>
+    </div> -->
+
+    <div class="party-narration">
+      <div class="kv-row">
+        <div class="kv-label">कडून मिळाले</div>
+        <div class="kv-colon">:</div>
+        <div class="kv-val">{{receivedFrom}}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-label">विवरण</div>
+        <div class="kv-colon">:</div>
+        <div class="kv-val">{{remarks}}</div>
+      </div>
+    </div>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width: 14%;">अर्ज क्रमांक</th>
+          <th style="width: 14%;">अर्जाची तारीख</th>
+          <th style="width: 18%;">लेखा संहिता</th>
+          <th style="width: 36%;">तपशील</th>
+          <th style="width: 18%;">वसूल रक्कम</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each rows}}
+        <tr>
+          <td class="center">{{appNo}}</td>
+          <td class="center">{{appDate}}</td>
+          <td class="center bold">{{taxac}}</td>
+          <td class="bold">{{taxname}}</td>
+          <td class="right">{{amount}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+
+    <div class="words-total-row">
+      <div class="words-cell">रुपये अक्षरी : {{amountWords}}</div>
+      <div class="total-label-cell">एकूण रक्कम</div>
+      <div class="total-val-cell">{{total}}</div>
+    </div>
+
+   <table class="pay-table">
+      <thead>
+        <tr>
+          <th style="width: 14%;">वसूली प्रकार</th>
+          <th style="width: 14%;">इन्स्ट्रुमेंट नंबर</th>
+          <th style="width: 18%;">इन्स्ट्रुमेंट दिनांक</th>
+          <th style="width: 36%;">बँकेचे नाव</th>
+          <th style="width: 18%;">रक्कम</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each payments}}
+        <tr>
+          <td class="center bold">{{mode}}</td>
+          <td class="center">{{instrumentNumber}}</td>
+          <td class="center">{{instrumentDate}}</td>
+          <td>{{bankName}}</td>
+          <td class="right">{{paidAmount}}</td>
+        </tr>
+        {{else}}
+        <tr>
+          <td class="center bold">रोख</td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td></td>
+          <td class="right">{{total}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+
+    <div class="bottom-sign-box">
+      <div class="qr-box">
       </div>
 
-      <!-- MIDDLE: Timestamp -->
-      <div class="footer-center">
-        <b>दिनांक / वेळ:</b> {{currentTimestamp}}
-      </div>
-
-      <!-- RIGHT: Signature (Kept intact) -->
-      <div class="sign" style="padding: 0;">
-        <div class="bold">कर अधिक्षक</div>
-        <div class="bold">{{corporationName}}</div>
+      <div class="sign-block">
+        <div class="sign-title">प्राप्तकर्त्याची स्वाक्षरी</div>
+        <div class="sign-name">{{signatoryName}}</div>
+        <div class="print-date">मुद्रण दिनांक:{{printTimestamp}}</div>
       </div>
     </div>
   </div>
-</div>
 
 </body>
 </html>

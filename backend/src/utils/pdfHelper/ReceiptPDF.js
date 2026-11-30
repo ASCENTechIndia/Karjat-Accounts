@@ -153,52 +153,119 @@ const imageToBase64 = (imgPath) => {
   }
 };
 
-const generateReceiptPDF = async ({ data, corporationName, corporationLogo, transNo, userId }) => {
+const generateReceiptPDF = async ({
+  data,
+  corporationName,
+  corporationLogo,
+  transNo,
+  userId,
+  receiptType,
+  mode,
+  ifscCode,
+  bankName,
+  branchName,
+  bankId,
+  branchId,
+  instrumentNumber,
+  instrumentDate,
+}) => {
   try {
     const templatePath = path.resolve(__dirname, "../../templates/Receipt.html");
-
     const htmlTemplate = fs.readFileSync(templatePath, "utf8");
     const template = Handlebars.compile(htmlTemplate);
 
     const logo = imageToBase64(corporationLogo);
 
-    let total = 0;
 
+    // ================= FORMAT =================
+    const formatDate = (date) => {
+      if (!date) return "";
+      return new Date(date).toLocaleDateString("en-GB");
+    };
+
+    // 👇 ADD THIS
+    const getFinancialYear = (date) => {
+      if (!date) return "";
+      const d = new Date(date);
+      if (isNaN(d.getTime())) return "";
+      // Indian FY runs April 1 → March 31
+      const year = d.getMonth() + 1 >= 4 ? d.getFullYear() : d.getFullYear() - 1;
+      return `${year}-${String(year + 1).slice(-2)}`;
+    };
+
+    // 👇 also define this so currentTimestamp is well-formed
+    const formatTimestamp = (date = new Date()) => {
+      return new Date(date).toLocaleString("en-GB", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      });
+    };
+
+    // ---- map DB rows ----
+    let total = 0;
     const rows = data.map((row, i) => {
       total += Number(row.AMOUNT || 0);
-
       return {
         sr: i + 1,
         accno: row.ACCCNO,
         accname: row.ACCNAME,
-        // Ensure party is empty string if null to match visual design
         party: row.PARTYNAME || "",
         partycode: row.PARTYCODE || "",
-        // Formatted to 2 decimal places with commas
-        amount: Number(row.AMOUNT).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        amount: Number(row.AMOUNT).toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }),
         taxac: row.TAXACCCNO,
         taxname: row.TAXNAME,
-        remarks: row.REMARKS
+        remarks: row.REMARKS,
+        // --- add fields the template needs for the items table ---
+        appNo: row.APPNO || row.RECEIPTNO || row.REFNO || "",
+        appDate: formatDate(row.TRANSDATE),
       };
     });
 
     const discount = Number(data?.[0]?.DISCOUNTAMOUNT || 0);
     const netTotal = total - discount;
-
     const amountWords = numberToMarathiWords(netTotal);
 
-    const currentTimestamp = new Date().toLocaleString("en-GB", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-    });
+    const modeLabelMap = {
+      rokh: "रोख",
+      dhanadesh: "धनादेश",
+      dd: "डी.डी.",
+      directBank: "डायरेक्ट बँक",
+    };
+
+    const payments =
+      mode && mode !== "rokh"
+        ? [
+            {
+              mode: modeLabelMap[mode] || mode,
+              instrumentNumber: instrumentNumber || "",
+              instrumentDate: instrumentDate
+                ? formatDate(instrumentDate)
+                : "",
+              bankName:
+                bankName && branchName
+                  ? `${bankName} - ${branchName}`
+                  : bankName || "",
+              paidAmount: netTotal.toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }),
+            },
+          ]
+        : []; 
+
+    const currentTimestamp = new Date().toLocaleString("en-GB", { /* ... */ });
 
     const html = template({
       rows,
+      payments,              
       total: total.toFixed(2),
       discount,
       netTotal,
@@ -212,9 +279,22 @@ const generateReceiptPDF = async ({ data, corporationName, corporationLogo, tran
       corporationName,
       transNo,
       userId,
-      currentTimestamp
+      receiptType,           
+      mode,
+      ifscCode,
+      bankName,
+      branchName,
+      bankId,
+      branchId,
+      instrumentNumber,
+      instrumentDate,
+      currentTimestamp,
+      printTimestamp: currentTimestamp,
+      signatoryName: userId || "",
+      financialYear: getFinancialYear(data[0].TRANSDATE),
+      receivedFrom: data[0].PARTYNAME || "",
+      remarks: data[0].TRANSTYPE || "",
     });
-
     // const browser = await puppeteer.launch({
     //   headless: true,
     //   args: ["--no-sandbox"],
