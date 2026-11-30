@@ -1019,7 +1019,7 @@ const FrmCashDeposit = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                       <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label text="विभाग संकेतांक" />
+                        <Label text="विभाग" />
                         <span>:</span>
                       </div>
                       <Select
