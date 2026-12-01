@@ -856,7 +856,7 @@ const handleSubmit = async (values) => {
 
                     let pdfRes;
 
-                    if (user?.ulbId == 1150) {
+                    if (user?.ulbId == 1150 || user?.ulbId == 1890) {
 
                         pdfRes = await axios.post(
                             `${BASE_URL}/api/frmPayment/payment-form64`,

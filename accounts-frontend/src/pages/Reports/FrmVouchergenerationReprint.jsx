@@ -150,7 +150,7 @@ const FrmVouchergenerationReprint = () => {
 
       let res;
 
-      if (Number(ulbId) == 1150) {
+      if (Number(ulbId) == 1150 || Number(ulbId) == 1890) {
         const payload = {
           ulbId: Number(ulbId),
           refno: Number(row.REFNO),

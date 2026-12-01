@@ -325,11 +325,11 @@ const getVoucherDetailsNew = async (transNo, ulbid) => {
       select     sum(num_transdet_amount) amount,num_transdet_accno from aoac_transdet_def
       inner join aoac_trans_def on num_transdet_transno=num_trans_transno
       where num_trans_trnstypeid in (3,4)  
-      and num_trans_ulbid=1150 and num_trans_sourceid not in (6)
+      and num_trans_ulbid in (1150,1890) and num_trans_sourceid not in (6)
       group by num_transdet_accno
       union all
       select sum(num_vchtransbal_totalamt) amount,num_vchtransbal_accno num_transdet_accno from aoac_vchtransbal_def
-      where num_vchtransbal_ulbid=1150 and --date_vchtransbal_trnsdate<(sysdate)-1 and 
+      where num_vchtransbal_ulbid in (1150,1890) and --date_vchtransbal_trnsdate<(sysdate)-1 and 
       num_vchtransbal_vchtransbalno not in (:transNo)
       group by num_vchtransbal_accno
       )group by num_transdet_accno

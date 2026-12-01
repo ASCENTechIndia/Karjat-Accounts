@@ -1683,7 +1683,7 @@ const FrmVoucherGeneration = () => {
 
       let res;
 
-      if(ulbId == 1150){
+      if(ulbId == 1150 || ulbId == 1890){
          res = await axios.post(
           `${BASE_URL}/api/FrmVouchergenerationReprint/reprint-pdf`,
           {
@@ -1996,7 +1996,7 @@ const FrmVoucherGeneration = () => {
 
         // Select PDF reference number based on ULB
         const pdfRefNo =
-          Number(ulbId) === 1150
+          (Number(ulbId) === 1150 || Number(ulbId) === 1890)
             ? voucherNo
             : transactionNo;
 

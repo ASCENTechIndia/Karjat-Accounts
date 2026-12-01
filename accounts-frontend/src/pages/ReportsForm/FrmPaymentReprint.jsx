@@ -184,7 +184,7 @@ const handlePrint = async (refno) => {
     let res;
 
     // ULB 1150 - Form 64 PDF API
-    if (Number(ulbId) == 1150) {
+    if (Number(ulbId) == 1150 || Number(ulbId) == 1890) {
       res = await axios.post(
         `${BASE_URL}/api/frmPayment/payment-form64`,
         payload,
