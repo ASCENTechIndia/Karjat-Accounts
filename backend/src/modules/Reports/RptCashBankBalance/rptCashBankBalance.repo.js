@@ -486,7 +486,7 @@ async function getDailyTransactionDetailedReport(filters) {
        FROM transview a 
        WHERE TRUNC(a.trnsdate) = TO_DATE(:reportDate, 'DD-MON-YYYY') 
        AND a.amount < 0 
-       AND a.trnstypeid IN (3, 4) 
+       AND a.trnstypeid IN (3, 4)  
        AND a.sourceid <> 6
       ) a`;
     paymentWhereClause = "AND 1=1";
