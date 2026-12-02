@@ -444,16 +444,16 @@ const FrmCashDeposit = () => {
 
   const handleFormSubmit = async (values, { setSubmitting }) => {
     try {
-      if (values.vibhag === "7" && values.prabhag !== "-1") {
-        if (values.colCen === "-1" || values.colCen === "0" || values.colCen === "") {
-          Swal.fire({
-            text: "कृपया कलेक्शन सेंटर निवडा",
-            confirmButtonColor: '#1e3a8a'
-          });
-          setSubmitting(false);
-          return;
-        }
-      }
+      // if (values.vibhag === "7" && values.prabhag !== "-1") {
+      //   if (values.colCen === "-1" || values.colCen === "0" || values.colCen === "") {
+      //     Swal.fire({
+      //       text: "कृपया कलेक्शन सेंटर निवडा",
+      //       confirmButtonColor: '#1e3a8a'
+      //     });
+      //     setSubmitting(false);
+      //     return;
+      //   }
+      // }
       
       const validationResult = FrmCashDepositValidationSchema.safeParse(values);
       if (!validationResult.success) {
@@ -607,15 +607,15 @@ const FrmCashDeposit = () => {
 
   const handleSave = async (values, resetForm) => {
     try {
-      if (values.vibhag === "7" && values.prabhag !== "-1") {
-        if (values.colCen === "-1" || values.colCen === "0" || values.colCen === "") {
-          Swal.fire({
-            text: "कृपया कलेक्शन सेंटर निवडा",
-            confirmButtonColor: '#1e3a8a'
-          });
-          return;
-        }
-      }
+      // if (values.vibhag === "7" && values.prabhag !== "-1") {
+      //   if (values.colCen === "-1" || values.colCen === "0" || values.colCen === "") {
+      //     Swal.fire({
+      //       text: "कृपया कलेक्शन सेंटर निवडा",
+      //       confirmButtonColor: '#1e3a8a'
+      //     });
+      //     return;
+      //   }
+      // }
 
       if (selectedTransactions.size === 0) {
         Swal.fire({

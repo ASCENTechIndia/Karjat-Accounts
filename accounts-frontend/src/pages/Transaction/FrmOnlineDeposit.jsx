@@ -786,7 +786,7 @@ const FrmOnlineDeposit = () => {
                                                         await fetchZones(value);
                                                     }}
                                                 >
-                                                    <SelectTrigger className="w-full">
+                                                    <SelectTrigger className={`${values.department === "7" ? 'w-60 overflow-hidden' : 'w-full overflow-hidden'}`}>
                                                         <SelectValue placeholder="-- Select --" />
                                                     </SelectTrigger>
 
@@ -815,7 +815,7 @@ const FrmOnlineDeposit = () => {
                                                     }}
                                                 >
                                                     <SelectTrigger
-                                                        className="w-full"
+                                                        className="w-full overflow-hidden"
                                                         disabled={!values.department}
                                                     >
                                                         <SelectValue placeholder="-- Select --" />
@@ -843,7 +843,7 @@ const FrmOnlineDeposit = () => {
                                                         }
                                                     >
                                                         <SelectTrigger
-                                                            className="w-full"
+                                                            className={`${values.department === "7" ? 'w-60 overflow-hidden' : 'w-full overflow-hidden'}`}
                                                             disabled={!values.zone}
                                                         >
                                                             <SelectValue placeholder="-- Select --" />

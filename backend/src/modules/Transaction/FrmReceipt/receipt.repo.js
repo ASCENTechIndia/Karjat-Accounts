@@ -260,7 +260,7 @@ const getReceiptDetailsPdfRepo = (refno, ulbid) =>
         WHERE ad.num_receiptmst_refno = vr.refno
         AND ROWNUM = 1
     ) AS deptname
-FROM VW_Receiptdetails vr
+FROM vw_receiptdetails_krj vr
 LEFT JOIN
 (
     SELECT

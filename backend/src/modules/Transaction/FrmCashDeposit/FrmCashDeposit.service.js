@@ -56,11 +56,11 @@ async function getCashDepositTransactionsService(filters) {
     throw new AppError("Invalid toDate format. Expected format: DD-MON-YYYY", 400);
   }
 
-  if (filters.deptId === "7" && filters.zoneId && filters.zoneId !== '-1') {
-    if (!filters.collId || filters.collId === '-1' || filters.collId === '0') {
-      throw new AppError("Please select Collection Center for Department 7", 400);
-    }
-  }
+  // if (filters.deptId === "7" && filters.zoneId && filters.zoneId !== '-1') {
+  //   if (!filters.collId || filters.collId === '-1' || filters.collId === '0') {
+  //     throw new AppError("Please select Collection Center for Department 7", 400);
+  //   }
+  // }
 
   const data = await repo.getCashDepositTransactions(filters);
 
@@ -193,11 +193,11 @@ async function saveBankDepositService(depositData) {
   if (!isValidDate(depositData.toDate)) {
     throw new AppError("Invalid toDate format. Expected format: DD-MON-YYYY", 400);
   }
-  if (depositData.deptId === "7" && depositData.zoneId && depositData.zoneId !== '-1') {
-    if (!depositData.collId || depositData.collId === '-1' || depositData.collId === '0') {
-      throw new AppError("Please select Collection Center for Department 7", 400);
-    }
-  }
+  // if (depositData.deptId === "7" && depositData.zoneId && depositData.zoneId !== '-1') {
+  //   if (!depositData.collId || depositData.collId === '-1' || depositData.collId === '0') {
+  //     throw new AppError("Please select Collection Center for Department 7", 400);
+  //   }
+  // }
 
   const result = await repo.insertBankDeposit({
     userId: depositData.userId,
