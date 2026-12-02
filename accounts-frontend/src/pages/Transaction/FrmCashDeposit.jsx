@@ -688,7 +688,7 @@ const FrmCashDeposit = () => {
 
       const transDate = formatDateForAPI(depositDate);
       const voucherNo = "111";
-      const transType = "2";
+      const transType = "1";
       const debitGL = deptCode;
       const debitAcc = ledger;
       const collId = (values.colCen === "-1" || values.colCen === "0" || values.colCen === "") ? "" : values.colCen;
@@ -918,7 +918,8 @@ const FrmCashDeposit = () => {
             Swal.fire({
               text: bankRes.data.data.errorMsg,
               // icon: "success",
-              confirmButtonColor: '#1e3a8a'
+              confirmButtonColor: '#1e3a8a',
+              allowOutsideClick: false
             })
             .then(async (result) => {
               if (result.isConfirmed) {

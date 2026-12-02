@@ -492,7 +492,7 @@ async function getDailyTransactionDetailedReport(filters) {
     paymentWhereClause = "AND 1=1";
   }
 
-  let deptJoinClause = "LEFT OUTER JOIN vw_accdeptconfig m ON m.deptid = a.accdept";
+  let deptJoinClause = "LEFT OUTER JOIN vw_accdeptconfig m ON m.deptid = a.accdept AND m.ulbid = a.ulbid";
   let deptGrampanchCol = "m.deptname AS grampanch";
 
   if (ulbId == 870) {

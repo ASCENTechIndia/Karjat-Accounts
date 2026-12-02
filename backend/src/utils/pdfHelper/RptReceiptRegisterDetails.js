@@ -70,7 +70,7 @@ const RptReceiptRegisterDetailsPDFHelper = async ({ reportData, filters, ulbInfo
     const departmentMap = {};
 
     reportData.forEach((row) => {
-      const deptName = row.DEPTNAME || "Unknown Department";
+      const deptName = row.DEPTNAME || "All";
       const amount = Number(row.AMOUNT || 0);
 
       grandTotal += amount;
@@ -140,7 +140,7 @@ const RptReceiptRegisterDetailsPDFHelper = async ({ reportData, filters, ulbInfo
         DEPTNAME: deptName,
         AMOUNT: formatNumber(amount),
         TRANSNO: row.TRANSNO,
-        DOCNO: row.DOCNO,
+        DOCNO: row.REFNO,
         NARRATION: row.NARRATION,
         PARTYNAME: row.PARTYNAME || "",
       });
