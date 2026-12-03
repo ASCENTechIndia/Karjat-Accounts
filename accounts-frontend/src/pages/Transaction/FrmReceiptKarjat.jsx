@@ -64,7 +64,7 @@ const FrmReceiptKarjat = () => {
   const [bankAccounts, setBankAccounts] = useState([]);
   const [ledgerOptions, setLedgerOptions] = useState([]);
   const [ledgerLoading, setLedgerLoading] = useState(false);
-   const [departments, setDepartments] = useState([]);
+  const [departments, setDepartments] = useState([]);
   const [entryHeadList, setEntryHeadList] = useState([]);
   const [tableData, setTableData] = useState([
     { subLedger: "", headName: "", amount: "" },
@@ -342,74 +342,74 @@ const FrmReceiptKarjat = () => {
 
     const finalRefNo = printRefNo ?? refNo;
 
-  Swal.fire({
-    title: "Generating...",
-    text: "Please wait",
-    allowOutsideClick: false,
-    didOpen: () => {
-      Swal.showLoading();
-    },
-  });
-
-  try {
-    const isCheque = values.bharnyachePrakar === "dhanadesh";
-
-    const selectedReceiptType = receiptTypes.find(
-      (t) => t.NUM_REC_TYPE_ID.toString() === String(values.pavtiPrakar),
-    );
-
-    const pdfPayload = {
-      refno: String(finalRefNo).trim(),
-      ulbid: Number(ulbId),
-      receiptTypeId: values.pavtiPrakar,
-      receiptType:
-        selectedReceiptType?.VAR_REC_TYPE || values.pavtiPrakar || "",
-      mode: values.bharnyachePrakar,
-      ifscCode: isCheque ? values.ifscCode || "" : "",
-      bankName: isCheque ? values.bankName || "" : "",
-      branchName: isCheque ? values.branchName || "" : "",
-      bankId: isCheque ? values.bankId || "" : "",
-      branchId: isCheque ? values.branchId || "" : "",
-      instrumentNumber: isCheque
-        ? values.chequeinstrumentNumber || ""
-        : "",
-      instrumentDate:
-        isCheque && values.chequeinstrumentDate
-          ? getLocalDateString(values.chequeinstrumentDate)
-          : "",
-    };
-
-    console.log("Receipt PDF Payload (Print):", pdfPayload);
-
-    const pdfRes = await axios.post(
-      `${BASE_URL}/api/Receipt/receipt-pdf`,
-      pdfPayload,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    );
-
-    if (!pdfRes.data?.success) {
-      throw new Error(
-        pdfRes.data?.errorMsg || "Receipt PDF generation failed",
-      );
-    }
-
-    Swal.close();
-
-    if (pdfRes.data?.pdfUrl) {
-      window.open(pdfRes.data.pdfUrl, "_blank");
-    }
-  } catch (err) {
-    console.error("PRINT ERROR:", err);
     Swal.fire({
-      text: "Error while printing",
-      confirmButtonColor: "#1e3a8a",
+      title: "Generating...",
+      text: "Please wait",
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
     });
-  }
-};
+
+    try {
+      const isCheque = values.bharnyachePrakar === "dhanadesh";
+
+      const selectedReceiptType = receiptTypes.find(
+        (t) => t.NUM_REC_TYPE_ID.toString() === String(values.pavtiPrakar),
+      );
+
+      const pdfPayload = {
+        refno: String(finalRefNo).trim(),
+        ulbid: Number(ulbId),
+        receiptTypeId: values.pavtiPrakar,
+        receiptType:
+          selectedReceiptType?.VAR_REC_TYPE || values.pavtiPrakar || "",
+        mode: values.bharnyachePrakar,
+        ifscCode: isCheque ? values.ifscCode || "" : "",
+        bankName: isCheque ? values.bankName || "" : "",
+        branchName: isCheque ? values.branchName || "" : "",
+        bankId: isCheque ? values.bankId || "" : "",
+        branchId: isCheque ? values.branchId || "" : "",
+        instrumentNumber: isCheque
+          ? values.chequeinstrumentNumber || ""
+          : "",
+        instrumentDate:
+          isCheque && values.chequeinstrumentDate
+            ? getLocalDateString(values.chequeinstrumentDate)
+            : "",
+      };
+
+      console.log("Receipt PDF Payload (Print):", pdfPayload);
+
+      const pdfRes = await axios.post(
+        `${BASE_URL}/api/Receipt/receipt-pdf`,
+        pdfPayload,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      if (!pdfRes.data?.success) {
+        throw new Error(
+          pdfRes.data?.errorMsg || "Receipt PDF generation failed",
+        );
+      }
+
+      Swal.close();
+
+      if (pdfRes.data?.pdfUrl) {
+        window.open(pdfRes.data.pdfUrl, "_blank");
+      }
+    } catch (err) {
+      console.error("PRINT ERROR:", err);
+      Swal.fire({
+        text: "Error while printing",
+        confirmButtonColor: "#1e3a8a",
+      });
+    }
+  };
 
   const handleSave = async (values, resetForm) => {
     const hasDraftData = values.subLedger && values.rowAmount;
@@ -419,14 +419,14 @@ const FrmReceiptKarjat = () => {
 
     const finalTableData = hasDraftData
       ? [
-          ...tableData.slice(0, -1),
-          {
-            // subLedger: values.subLedger,
-            subLedger: selectedHead?.accno || "",
-            headName: selectedHead?.label || "",
-            amount: values.rowAmount,
-          },
-        ]
+        ...tableData.slice(0, -1),
+        {
+          // subLedger: values.subLedger,
+          subLedger: selectedHead?.accno || "",
+          headName: selectedHead?.label || "",
+          amount: values.rowAmount,
+        },
+      ]
       : tableData.slice(0, -1);
 
     if (!values.pavtiDinank) {
@@ -724,12 +724,12 @@ const FrmReceiptKarjat = () => {
         In_ParamStr3: "",
         In_ParamStr4: "",
         In_ParamStr5: "",
-        In_ParamStr6: "",
+        // In_ParamStr6: "", 6th string is not on live, but on uat
       };
 
       console.log("Submitting Payload:", payload);
 
-      
+
       const res = await axios.post(
         `${BASE_URL}/api/Receipt/receiptInsertUpdate`,
         payload,
@@ -738,7 +738,7 @@ const FrmReceiptKarjat = () => {
         }
       );
 
-    
+
       // Check procedure API response
       if (!res.data?.ok) {
         throw new Error(
@@ -1541,8 +1541,8 @@ const FrmReceiptKarjat = () => {
 
                   <div className="flex justify-center gap-3 pt-6 border-t border-gray-200">
 
-                     {isEditMode && (
-                     <Button
+                    {isEditMode && (
+                      <Button
                         type="button"
                         onClick={() => handlePrint(values)}
                         disabled={isSubmitting || !refNo}

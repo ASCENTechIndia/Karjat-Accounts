@@ -525,7 +525,7 @@ const FrmReceipt = () => {
       const TransDate = formatDate(values.date);
 
       console.log("TransDate:", TransDate);
-console.log("TransDate length:", TransDate.length);
+      console.log("TransDate length:", TransDate.length);
 
       const InMode = refNo ? 2 : 1;
       const RefNo = refNo || 0;
@@ -568,7 +568,7 @@ console.log("TransDate length:", TransDate.length);
         In_ParamStr3: "",
         In_ParamStr4: "",
         In_ParamStr5: "",
-        In_ParamStr6: "",
+        // In_ParamStr6: "", 6th string is not on live, but on uat
 
 
 

@@ -99,44 +99,44 @@ const FrmReceiptJcmc = () => {
   //     allItems: apiData
   //   };
   // };
-const processTableData = (apiData) => {
-  if (!apiData || apiData.length === 0) {
+  const processTableData = (apiData) => {
+    if (!apiData || apiData.length === 0) {
+      return {
+        firstTenItems: [],
+        discountItem: null,
+        remainingItems: [],
+        subtractItem: null
+      };
+    }
+
+    const discountItem = apiData.find(
+      item =>
+        item.VAR_ACCMPDET_ACCNO === "91028290003" ||
+        item.VAR_ACCMPDET_ACCNO === "91028290004"
+    );
+
+    const subtractItem = apiData.find(
+      item => item.VAR_ACCMPDET_ACCNO === "91028290001"
+    );
+
+    const otherItems = apiData.filter(
+      item =>
+        !["91028290003", "91028290004", "91028290001"].includes(
+          item.VAR_ACCMPDET_ACCNO
+        )
+    );
+
+    const firstTenItems = otherItems.slice(0, 10);
+    const remainingItems = otherItems.slice(10);
+
     return {
-      firstTenItems: [],
-      discountItem: null,
-      remainingItems: [],
-      subtractItem: null
+      firstTenItems,
+      discountItem,
+      remainingItems,
+      subtractItem,
+      allItems: apiData
     };
-  }
-
-  const discountItem = apiData.find(
-    item =>
-      item.VAR_ACCMPDET_ACCNO === "91028290003" ||
-      item.VAR_ACCMPDET_ACCNO === "91028290004"
-  );
-
-  const subtractItem = apiData.find(
-    item => item.VAR_ACCMPDET_ACCNO === "91028290001"
-  );
-
-  const otherItems = apiData.filter(
-    item =>
-      !["91028290003", "91028290004", "91028290001"].includes(
-        item.VAR_ACCMPDET_ACCNO
-      )
-  );
-
-  const firstTenItems = otherItems.slice(0, 10);
-  const remainingItems = otherItems.slice(10);
-
-  return {
-    firstTenItems,
-    discountItem,
-    remainingItems,
-    subtractItem,
-    allItems: apiData
   };
-};
   const handleAddRow = (values, setFieldValue) => {
     if (!values.entryDeptCode || !values.entryHead || !values.entryAmount) {
       Swal.fire({
@@ -445,89 +445,270 @@ const processTableData = (apiData) => {
   };
 
   const fetchReceiptDetails = async (refNo, setFieldValue) => {
-  try {
-    Swal.fire({
-      title: "Loading ...",
-      allowOutsideClick: false,
-      didOpen: () => {
-        Swal.showLoading();
-      },
-    });
-    const res = await axios.post(
-      `${BASE_URL}/api/Receipt/receiptdetailbyrefno`,
-      {
-        refNo: refNo,
-        userId: userId
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${user.token}`,
+    try {
+      Swal.fire({
+        title: "Loading ...",
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
         },
-      },
-    );
+      });
+      const res = await axios.post(
+        `${BASE_URL}/api/Receipt/receiptdetailbyrefno`,
+        {
+          refNo: refNo,
+          userId: userId
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${user.token}`,
+          },
+        },
+      );
 
-    const data = res.data?.data?.data || [];
+      const data = res.data?.data?.data || [];
 
-    if (data.length === 0) return;
+      if (data.length === 0) return;
 
-    const first = data[0];
-    const deptId = first.ACCDEPTID?.toString();
+      const first = data[0];
+      const deptId = first.ACCDEPTID?.toString();
 
-    setFieldValue("zoneId", first.ZONEID?.toString() || "");
-    setFieldValue("transactionType", first.TRNSTYPEID?.toString() || "");
-    setFieldValue("reciptNo", first.RECNO || "");
-    setFieldValue("department", deptId || "");
-    setFieldValue("date", first.TRNSDATE ? new Date(first.TRNSDATE) : new Date());
-    setFieldValue("remark", first.NARRATION || "");
-    setFieldValue("wardCode", first.DRGL?.toString() || "");
-    setTempHead(first.DRACC?.toString() || "");
-    fetchCreditLeasure(first.GLCODE?.toString(), "party");
+      setFieldValue("zoneId", first.ZONEID?.toString() || "");
+      setFieldValue("transactionType", first.TRNSTYPEID?.toString() || "");
+      setFieldValue("reciptNo", first.RECNO || "");
+      setFieldValue("department", deptId || "");
+      setFieldValue("date", first.TRNSDATE ? new Date(first.TRNSDATE) : new Date());
+      setFieldValue("remark", first.NARRATION || "");
+      setFieldValue("wardCode", first.DRGL?.toString() || "");
+      setTempHead(first.DRACC?.toString() || "");
+      fetchCreditLeasure(first.GLCODE?.toString(), "party");
 
-const total = data.reduce((sum, item) => {
-  const amount = Number(item.CREDIT || 0);
+      const total = data.reduce((sum, item) => {
+        const amount = Number(item.CREDIT || 0);
 
-  return ["91028290003", "91028290004", "91028290001"].includes(item.ACCNO)
-    ? sum - amount
-    : sum + amount;
-}, 0);
+        return ["91028290003", "91028290004", "91028290001"].includes(item.ACCNO)
+          ? sum - amount
+          : sum + amount;
+      }, 0);
 
-setFieldValue("totalAmount", total);
+      setFieldValue("totalAmount", total);
 
-if (deptId === "7") {
-  const regularItems = data.filter(
-    item =>
-      !["91028290003", "91028290004", "91028290001"].includes(item.ACCNO)
-  );
+      if (deptId === "7") {
+        const regularItems = data.filter(
+          item =>
+            !["91028290003", "91028290004", "91028290001"].includes(item.ACCNO)
+        );
 
-  const discountItem = data.find(
-    item =>
-      item.ACCNO === "91028290003" ||
-      item.ACCNO === "91028290004"
-  );
+        const discountItem = data.find(
+          item =>
+            item.ACCNO === "91028290003" ||
+            item.ACCNO === "91028290004"
+        );
 
-  const subtractItem = data.find(
-    item => item.ACCNO === "91028290001"
-  );
+        const subtractItem = data.find(
+          item => item.ACCNO === "91028290001"
+        );
 
-  const firstTenItems = regularItems.slice(0, 10);
-  const remainingItems = regularItems.slice(10);
+        const firstTenItems = regularItems.slice(0, 10);
+        const remainingItems = regularItems.slice(10);
 
-  const formattedData = [];
+        const formattedData = [];
 
 
 
-      firstTenItems.forEach((item, index) => {
+        firstTenItems.forEach((item, index) => {
+          formattedData.push({
+            delete: (
+              <button
+                type="button"
+                onClick={() => handleDeleteRow(formattedData.length)}
+                className="text-red-600 font-semibold"
+              >
+                Delete
+              </button>
+            ),
+            srNo: index + 1,
+            deptCode: item.GLCODE,
+            deptName: item.GLNAME,
+            head: item.ACCNO,
+            headName: item.ACCOUNTNAME,
+            remark: item.NARRATION || "",
+            prevAmount: Number(item.NUM_RECEIPTDET_ARRAMOUNT || 0),
+            currentAmount: Number(item.NUM_RECEIPTDET_CURRAMOUNT || 0),
+            amount: Number(item.CREDIT || 0),
+            partyId: item.PARTY || 0,
+            isDiscount: false,
+            isSubtotalRow: false,
+            isDiscountRow: false,
+            isSubtractRow: false,
+            subtotalType: null
+          });
+        });
+
+        if (firstTenItems.length > 0) {
+          formattedData.push({
+            delete: "",
+            srNo: "",
+            deptCode: "",
+            deptName: "",
+            head: "",
+            headName: "",
+            remark: "एकूण (१ ते १०)",
+            prevAmount: "",
+            currentAmount: "",
+            amount: "",
+            partyId: 0,
+            isDiscount: false,
+            isSubtotalRow: true,
+            isDiscountRow: false,
+            isSubtractRow: false,
+            subtotalType: "firstTen",
+            subtotalLabel: "एकूण (१ ते १०)"
+          });
+        }
+
+        if (discountItem) {
+          formattedData.push({
+            delete: (
+              <button
+                type="button"
+                onClick={() => handleDeleteRow(formattedData.length)}
+                className="text-red-600 font-semibold"
+              >
+                Delete
+              </button>
+            ),
+            srNo: firstTenItems.length + 1,
+            deptCode: discountItem.GLCODE,
+            deptName: discountItem.GLNAME,
+            head: discountItem.ACCNO,
+            headName: discountItem.ACCOUNTNAME,
+            remark: discountItem.NARRATION || "",
+            prevAmount: Number(discountItem.NUM_RECEIPTDET_ARRAMOUNT || 0),
+            currentAmount: Number(discountItem.NUM_RECEIPTDET_CURRAMOUNT || 0),
+            amount: Number(discountItem.CREDIT || 0),
+            partyId: discountItem.PARTY || 0,
+            isDiscount: true,
+            isSubtotalRow: false,
+            isDiscountRow: true,
+            isSubtractRow: false,
+            subtotalType: null
+          });
+        }
+
+        if (discountItem) {
+          formattedData.push({
+            delete: "",
+            srNo: "",
+            deptCode: "",
+            deptName: "",
+            head: "",
+            headName: "",
+            remark: "सुट वजा रक्कम",
+            prevAmount: "",
+            currentAmount: "",
+            amount: "",
+            partyId: 0,
+            isDiscount: false,
+            isSubtotalRow: true,
+            isDiscountRow: false,
+            isSubtractRow: false,
+            subtotalType: "afterDiscount",
+            subtotalLabel: "सुट वजा रक्कम"
+          });
+        }
+
+        remainingItems.forEach((item, index) => {
+          const srNum = (firstTenItems.length + (discountItem ? 2 : 1)) + index;
+          formattedData.push({
+            delete: (
+              <button
+                type="button"
+                onClick={() => handleDeleteRow(formattedData.length)}
+                className="text-red-600 font-semibold"
+              >
+                Delete
+              </button>
+            ),
+            srNo: srNum,
+            deptCode: item.GLCODE,
+            deptName: item.GLNAME,
+            head: item.ACCNO,
+            headName: item.ACCOUNTNAME,
+            remark: item.NARRATION || "",
+            prevAmount: Number(item.NUM_RECEIPTDET_ARRAMOUNT || 0),
+            currentAmount: Number(item.NUM_RECEIPTDET_CURRAMOUNT || 0),
+            amount: Number(item.CREDIT || 0),
+            partyId: item.PARTY || 0,
+            isDiscount: false,
+            isSubtotalRow: false,
+            isDiscountRow: false,
+            isSubtractRow: false,
+            subtotalType: null
+          });
+        });
+
+        if (subtractItem) {
+          formattedData.push({
+            delete: (
+              <button
+                type="button"
+                onClick={() => handleDeleteRow(formattedData.length)}
+                className="text-red-600 font-semibold"
+              >
+                Delete
+              </button>
+            ),
+            srNo: formattedData.length + 1,
+            deptCode: subtractItem.GLCODE,
+            deptName: subtractItem.GLNAME,
+            head: subtractItem.ACCNO,
+            headName: subtractItem.ACCOUNTNAME,
+            remark: subtractItem.NARRATION || "",
+            prevAmount: Number(subtractItem.NUM_RECEIPTDET_ARRAMOUNT || 0),
+            currentAmount: Number(subtractItem.NUM_RECEIPTDET_CURRAMOUNT || 0),
+            amount: Number(subtractItem.CREDIT || 0),
+            partyId: subtractItem.PARTY || 0,
+            isDiscount: true,
+            isSubtotalRow: false,
+            isDiscountRow: false,
+            isSubtractRow: true,
+            subtotalType: null
+          });
+        }
+
         formattedData.push({
+          delete: "",
+          srNo: "",
+          deptCode: "",
+          deptName: "",
+          head: "",
+          headName: "",
+          remark: "एकूण रक्कम",
+          prevAmount: "",
+          currentAmount: "",
+          amount: "",
+          partyId: 0,
+          isDiscount: false,
+          isSubtotalRow: true,
+          isDiscountRow: false,
+          isSubtractRow: false,
+          subtotalType: "grand",
+          subtotalLabel: "एकूण रक्कम"
+        });
+
+        setTableData(formattedData);
+      } else {
+        const tableFormatted = data.map((item, index) => ({
           delete: (
             <button
               type="button"
-              onClick={() => handleDeleteRow(formattedData.length)}
+              onClick={() => handleDeleteRow(index)}
               className="text-red-600 font-semibold"
             >
               Delete
             </button>
           ),
-          srNo: index + 1,
           deptCode: item.GLCODE,
           deptName: item.GLNAME,
           head: item.ACCNO,
@@ -537,200 +718,19 @@ if (deptId === "7") {
           currentAmount: Number(item.NUM_RECEIPTDET_CURRAMOUNT || 0),
           amount: Number(item.CREDIT || 0),
           partyId: item.PARTY || 0,
-          isDiscount: false,
-          isSubtotalRow: false,
-          isDiscountRow: false,
-          isSubtractRow: false,
-          subtotalType: null
-        });
-      });
-
-      if (firstTenItems.length > 0) {
-        formattedData.push({
-          delete: "",
-          srNo: "",
-          deptCode: "",
-          deptName: "",
-          head: "",
-          headName: "",
-          remark: "एकूण (१ ते १०)",
-          prevAmount: "",
-          currentAmount: "",
-          amount: "",
-          partyId: 0,
-          isDiscount: false,
-          isSubtotalRow: true,
-          isDiscountRow: false,
-          isSubtractRow: false,
-          subtotalType: "firstTen",
-          subtotalLabel: "एकूण (१ ते १०)"
-        });
+          isDiscount:
+            item.ACCNO === "91028290003" ||
+            item.ACCNO === "91028290004" ||
+            item.ACCNO === "91028290001",
+        }));
+        setTableData(tableFormatted);
       }
-
-      if (discountItem) {
-        formattedData.push({
-          delete: (
-            <button
-              type="button"
-              onClick={() => handleDeleteRow(formattedData.length)}
-              className="text-red-600 font-semibold"
-            >
-              Delete
-            </button>
-          ),
-          srNo: firstTenItems.length + 1,
-          deptCode: discountItem.GLCODE,
-          deptName: discountItem.GLNAME,
-          head: discountItem.ACCNO,
-          headName: discountItem.ACCOUNTNAME,
-          remark: discountItem.NARRATION || "",
-          prevAmount: Number(discountItem.NUM_RECEIPTDET_ARRAMOUNT || 0),
-          currentAmount: Number(discountItem.NUM_RECEIPTDET_CURRAMOUNT || 0),
-          amount: Number(discountItem.CREDIT || 0),
-          partyId: discountItem.PARTY || 0,
-          isDiscount: true,
-          isSubtotalRow: false,
-          isDiscountRow: true,
-          isSubtractRow: false,
-          subtotalType: null
-        });
-      }
-
-      if (discountItem) {
-        formattedData.push({
-          delete: "",
-          srNo: "",
-          deptCode: "",
-          deptName: "",
-          head: "",
-          headName: "",
-          remark: "सुट वजा रक्कम",
-          prevAmount: "",
-          currentAmount: "",
-          amount: "",
-          partyId: 0,
-          isDiscount: false,
-          isSubtotalRow: true,
-          isDiscountRow: false,
-          isSubtractRow: false,
-          subtotalType: "afterDiscount",
-          subtotalLabel: "सुट वजा रक्कम"
-        });
-      }
-
-      remainingItems.forEach((item, index) => {
-        const srNum = (firstTenItems.length + (discountItem ? 2 : 1)) + index;
-        formattedData.push({
-          delete: (
-            <button
-              type="button"
-              onClick={() => handleDeleteRow(formattedData.length)}
-              className="text-red-600 font-semibold"
-            >
-              Delete
-            </button>
-          ),
-          srNo: srNum,
-          deptCode: item.GLCODE,
-          deptName: item.GLNAME,
-          head: item.ACCNO,
-          headName: item.ACCOUNTNAME,
-          remark: item.NARRATION || "",
-          prevAmount: Number(item.NUM_RECEIPTDET_ARRAMOUNT || 0),
-          currentAmount: Number(item.NUM_RECEIPTDET_CURRAMOUNT || 0),
-          amount: Number(item.CREDIT || 0),
-          partyId: item.PARTY || 0,
-          isDiscount: false,
-          isSubtotalRow: false,
-          isDiscountRow: false,
-          isSubtractRow: false,
-          subtotalType: null
-        });
-      });
-
-      if (subtractItem) {
-        formattedData.push({
-          delete: (
-            <button
-              type="button"
-              onClick={() => handleDeleteRow(formattedData.length)}
-              className="text-red-600 font-semibold"
-            >
-              Delete
-            </button>
-          ),
-          srNo: formattedData.length + 1,
-          deptCode: subtractItem.GLCODE,
-          deptName: subtractItem.GLNAME,
-          head: subtractItem.ACCNO,
-          headName: subtractItem.ACCOUNTNAME,
-          remark: subtractItem.NARRATION || "",
-          prevAmount: Number(subtractItem.NUM_RECEIPTDET_ARRAMOUNT || 0),
-          currentAmount: Number(subtractItem.NUM_RECEIPTDET_CURRAMOUNT || 0),
-          amount: Number(subtractItem.CREDIT || 0),
-          partyId: subtractItem.PARTY || 0,
-          isDiscount: true,
-          isSubtotalRow: false,
-          isDiscountRow: false,
-          isSubtractRow: true,
-          subtotalType: null
-        });
-      }
-
-      formattedData.push({
-        delete: "",
-        srNo: "",
-        deptCode: "",
-        deptName: "",
-        head: "",
-        headName: "",
-        remark: "एकूण रक्कम",
-        prevAmount: "",
-        currentAmount: "",
-        amount: "",
-        partyId: 0,
-        isDiscount: false,
-        isSubtotalRow: true,
-        isDiscountRow: false,
-        isSubtractRow: false,
-        subtotalType: "grand",
-        subtotalLabel: "एकूण रक्कम"
-      });
-
-      setTableData(formattedData);
-    } else {
-      const tableFormatted = data.map((item, index) => ({
-        delete: (
-          <button
-            type="button"
-            onClick={() => handleDeleteRow(index)}
-            className="text-red-600 font-semibold"
-          >
-            Delete
-          </button>
-        ),
-       deptCode: item.GLCODE,
-deptName: item.GLNAME,
-head: item.ACCNO,
-headName: item.ACCOUNTNAME,
-remark: item.NARRATION || "",
-prevAmount: Number(item.NUM_RECEIPTDET_ARRAMOUNT || 0),
-currentAmount: Number(item.NUM_RECEIPTDET_CURRAMOUNT || 0),
-amount: Number(item.CREDIT || 0),
-partyId: item.PARTY || 0,
-isDiscount:
-  item.ACCNO === "91028290003" ||
-  item.ACCNO === "91028290004" ||
-  item.ACCNO === "91028290001",
-      }));
-      setTableData(tableFormatted);
+    } catch (err) {
+      console.error("Receipt Details API Error:", err);
+    } finally {
+      Swal.close();
     }
-  } catch (err) {
-    console.error("Receipt Details API Error:", err);
-  } finally {
-    Swal.close();
-  }
-};
+  };
 
   // for jcmc
 
@@ -807,24 +807,25 @@ isDiscount:
             Delete
           </button>
         ),
-      deptCode: item.VAR_ACCMPDET_GLCODE,
-deptName: item.VAR_ACCMPDET_GLNAME,
-head: item.VAR_ACCMPDET_ACCNO,
-headName: item.VAR_ACCMPDET_ACCNONAME,
-remark: "",
-prevAmount: "",
-currentAmount: "",
-amount: "0",
-partyId: 0,
-isDiscount:
-  item.VAR_ACCMPDET_ACCNO === "91028290003" ||
-  item.VAR_ACCMPDET_ACCNO === "91028290004" ||
-  item.VAR_ACCMPDET_ACCNO === "91028290001",
-isSubtotalRow: false,
-isDiscountRow:
-  item.VAR_ACCMPDET_ACCNO === "91028290003" ||
-  item.VAR_ACCMPDET_ACCNO === "91028290004" ||
-  item.VAR_ACCMPDET_ACCNO === "91028290001",   }));
+        deptCode: item.VAR_ACCMPDET_GLCODE,
+        deptName: item.VAR_ACCMPDET_GLNAME,
+        head: item.VAR_ACCMPDET_ACCNO,
+        headName: item.VAR_ACCMPDET_ACCNONAME,
+        remark: "",
+        prevAmount: "",
+        currentAmount: "",
+        amount: "0",
+        partyId: 0,
+        isDiscount:
+          item.VAR_ACCMPDET_ACCNO === "91028290003" ||
+          item.VAR_ACCMPDET_ACCNO === "91028290004" ||
+          item.VAR_ACCMPDET_ACCNO === "91028290001",
+        isSubtotalRow: false,
+        isDiscountRow:
+          item.VAR_ACCMPDET_ACCNO === "91028290003" ||
+          item.VAR_ACCMPDET_ACCNO === "91028290004" ||
+          item.VAR_ACCMPDET_ACCNO === "91028290001",
+      }));
 
       setTableData(formattedData);
     } catch (err) {
@@ -1133,7 +1134,7 @@ isDiscountRow:
         return;
       }
 
-     const formatDate = (date) => {
+      const formatDate = (date) => {
         const d = new Date(date);
 
         const months = [
@@ -1218,10 +1219,10 @@ isDiscountRow:
           In_ParamStr3: "",
           In_ParamStr4: "",
           In_ParamStr5: "",
-         In_ParamStr6:"",
-       
-         
-        
+          //  In_ParamStr6:"", 6th string is not on live, but on uat
+
+
+
 
         },
         {
@@ -1663,7 +1664,7 @@ isDiscountRow:
             );
 
             if (exists) {
-              setFieldValue("head", exists.value); 
+              setFieldValue("head", exists.value);
               setTempHead(null);
             }
           }

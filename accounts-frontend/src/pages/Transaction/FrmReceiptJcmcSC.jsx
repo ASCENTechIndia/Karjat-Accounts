@@ -495,7 +495,7 @@ const FrmReceiptJcmcSC = () => {
 
       setFieldValue("totalAmount", total);
 
-      if (deptId === "7"  || deptId === 1482) {
+      if (deptId === "7" || deptId === 1482) {
         const regularItems = data.filter(
           (item) =>
             !["91028290003", "91028290004", "91028290001"].includes(item.ACCNO),
@@ -1177,8 +1177,8 @@ const FrmReceiptJcmcSC = () => {
           In_ParamStr3: "",
           In_ParamStr4: "",
           In_ParamStr5: "",
-          In_ParamStr6:"",
-        
+          // In_ParamStr6:"",  6th string is not on live, but on uat
+
         },
         {
           headers: {
@@ -1468,10 +1468,10 @@ const FrmReceiptJcmcSC = () => {
                 prev.map((r, i) =>
                   i === index
                     ? {
-                        ...r,
-                        prevAmount: prevValue,
-                        amount: prevValue + Number(r.currentAmount || 0),
-                      }
+                      ...r,
+                      prevAmount: prevValue,
+                      amount: prevValue + Number(r.currentAmount || 0),
+                    }
                     : r,
                 ),
               );
@@ -1488,10 +1488,10 @@ const FrmReceiptJcmcSC = () => {
                 prev.map((r, i) =>
                   i === index
                     ? {
-                        ...r,
-                        currentAmount: currentValue,
-                        amount: Number(r.prevAmount || 0) + currentValue,
-                      }
+                      ...r,
+                      currentAmount: currentValue,
+                      amount: Number(r.prevAmount || 0) + currentValue,
+                    }
                     : r,
                 ),
               );
@@ -1523,10 +1523,10 @@ const FrmReceiptJcmcSC = () => {
                 prev.map((r, i) =>
                   i === index
                     ? {
-                        ...r,
-                        prevAmount: prevValue,
-                        amount: prevValue + Number(r.currentAmount || 0),
-                      }
+                      ...r,
+                      prevAmount: prevValue,
+                      amount: prevValue + Number(r.currentAmount || 0),
+                    }
                     : r,
                 ),
               );
@@ -1543,10 +1543,10 @@ const FrmReceiptJcmcSC = () => {
                 prev.map((r, i) =>
                   i === index
                     ? {
-                        ...r,
-                        currentAmount: currentValue,
-                        amount: Number(r.prevAmount || 0) + currentValue,
-                      }
+                      ...r,
+                      currentAmount: currentValue,
+                      amount: Number(r.prevAmount || 0) + currentValue,
+                    }
                     : r,
                 ),
               );
@@ -1586,10 +1586,10 @@ const FrmReceiptJcmcSC = () => {
               prev.map((r, i) =>
                 i === index
                   ? {
-                      ...r,
-                      prevAmount: prevValue,
-                      amount: prevValue + Number(r.currentAmount || 0),
-                    }
+                    ...r,
+                    prevAmount: prevValue,
+                    amount: prevValue + Number(r.currentAmount || 0),
+                  }
                   : r,
               ),
             );
@@ -1606,10 +1606,10 @@ const FrmReceiptJcmcSC = () => {
               prev.map((r, i) =>
                 i === index
                   ? {
-                      ...r,
-                      currentAmount: currentValue,
-                      amount: Number(r.prevAmount || 0) + currentValue,
-                    }
+                    ...r,
+                    currentAmount: currentValue,
+                    amount: Number(r.prevAmount || 0) + currentValue,
+                  }
                   : r,
               ),
             );
@@ -1692,7 +1692,7 @@ const FrmReceiptJcmcSC = () => {
           ) {
             const deptId = parseInt(values.department);
 
-            if (deptId === 7 || deptId === 1482 ) {
+            if (deptId === 7 || deptId === 1482) {
               fetchAccountMappingDetailsPropertySC();
             }
           }

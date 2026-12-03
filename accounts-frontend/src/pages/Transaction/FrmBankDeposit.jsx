@@ -86,9 +86,23 @@ const BankDeposit = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      if (res.data?.ok) setGlList(res.data.data || []);
+      if (res.data?.ok) {
+        // setGlList(res.data.data || []);
+        
+        // showing gl options only for 043 and 041 for now
+        const filteredGl = res.data.data.filter((g) => {
+          return (
+            String(g.GLFUNCTION).includes("043") ||
+            String(g.GLFUNCTION).includes("041") ||
+            String(g.GLFUNCTION).includes("43") ||
+            String(g.GLFUNCTION).includes("41")
+          );
+        });
+        setGlList(filteredGl)
+      }
     } catch (err) {
       console.error(err);
+      setGlList([]);
     }
   };
 
