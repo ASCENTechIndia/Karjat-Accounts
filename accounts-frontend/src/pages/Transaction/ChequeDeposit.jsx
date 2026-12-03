@@ -4,12 +4,7 @@ import Swal from "sweetalert2";
 import { Formik, Form } from "formik";
 import { motion } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -64,7 +59,6 @@ const ChequeDeposit = () => {
         }
     }, [token, ulbId]);
 
-
     const formatDate = (date) => {
         if (!date) return "";
 
@@ -73,7 +67,20 @@ const ChequeDeposit = () => {
             return "";
         }
         const day = String(d.getDate()).padStart(2, "0");
-        const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",];
+        const months = [
+            "JAN",
+            "FEB",
+            "MAR",
+            "APR",
+            "MAY",
+            "JUN",
+            "JUL",
+            "AUG",
+            "SEP",
+            "OCT",
+            "NOV",
+            "DEC",
+        ];
         const month = months[d.getMonth()];
         const year = d.getFullYear();
 
@@ -94,7 +101,7 @@ const ChequeDeposit = () => {
 
             const res = await axios.get(
                 `${BASE_URL}/api/Bankdeposit/department?ulbId=${ulbId}`,
-                authHeaders
+                authHeaders,
             );
 
             const list = res?.data?.data?.list || [];
@@ -103,7 +110,7 @@ const ChequeDeposit = () => {
                 list.map((item) => ({
                     value: String(item.DEPTID),
                     label: item.DEPTNAME,
-                }))
+                })),
             );
         } catch (error) {
             console.error("Department fetch error:", error);
@@ -140,7 +147,7 @@ const ChequeDeposit = () => {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
-                }
+                },
             );
 
             const list = res?.data?.data?.list || [];
@@ -149,13 +156,10 @@ const ChequeDeposit = () => {
                 list.map((zone) => ({
                     value: String(zone.ID),
                     label: zone.NAME,
-                }))
+                })),
             );
         } catch (err) {
-            console.error(
-                "Error fetching zones by department:",
-                err
-            );
+            console.error("Error fetching zones by department:", err);
             setZoneList([]);
         } finally {
             Swal.close();
@@ -186,25 +190,19 @@ const ChequeDeposit = () => {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
-                }
+                },
             );
 
             const rows = res?.data?.data?.rows || [];
 
             setCollectionList(
                 rows.map((item) => ({
-                    value: String(
-                        item.VAR_COLLCEN_COLLCENID
-                    ),
-                    label:
-                        item.VAR_COLLCEN_COLLCENNAME,
-                }))
+                    value: String(item.VAR_COLLCEN_COLLCENID),
+                    label: item.VAR_COLLCEN_COLLCENNAME,
+                })),
             );
         } catch (error) {
-            console.error(
-                "Error fetching collection centers:",
-                error
-            );
+            console.error("Error fetching collection centers:", error);
             setCollectionList([]);
         } finally {
             Swal.close();
@@ -222,21 +220,30 @@ const ChequeDeposit = () => {
             }
             const res = await axios.post(
                 `${BASE_URL}/api/FrmAccount/searchGL`,
-                { prefix: prefix.trim(), },
-                { ...authHeaders, signal, }
+                { prefix: prefix.trim() },
+                { ...authHeaders, signal },
             );
             const data = res?.data?.data?.data || [];
-            setGlOptions(
-                data.map((item) => ({
+
+            // showing gl options only for 043 and 041 for now
+            const filteredGlOptions = data
+                .filter((item) => {
+                    return (
+                        String(item.GLFUNCTION).includes("043") ||
+                        String(item.GLFUNCTION).includes("041") ||
+                        String(item.GLFUNCTION).includes("43") ||
+                        String(item.GLFUNCTION).includes("41")
+                    );
+                })
+                .map((item) => ({
                     label: item.GLSEARCHNAME,
                     value: item.GLFUNCTION?.toString(),
-                }))
-            );
+                }));
+
+            setGlOptions(filteredGlOptions);
         } catch (error) {
             // Ignore cancelled requests
-            if (
-                error.name === "AbortError" || error.code === "ERR_CANCELED"
-            ) {
+            if (error.name === "AbortError" || error.code === "ERR_CANCELED") {
                 return;
             }
             console.error("GL search error:", error);
@@ -306,9 +313,7 @@ const ChequeDeposit = () => {
             }));
             setAccountOptions(formatted);
         } catch (error) {
-            if (
-                error.name === "AbortError" || error.code === "ERR_CANCELED"
-            ) {
+            if (error.name === "AbortError" || error.code === "ERR_CANCELED") {
                 return;
             }
 
@@ -345,8 +350,8 @@ const ChequeDeposit = () => {
                 `${BASE_URL}/api/ChequeDepo/chequedepositsummary`,
                 payload,
                 {
-                    headers: { Authorization: `Bearer ${token}`, },
-                }
+                    headers: { Authorization: `Bearer ${token}` },
+                },
             );
             const rows = res?.data?.data?.rows || [];
 
@@ -372,14 +377,11 @@ const ChequeDeposit = () => {
                     department: row.DEPARTMENT,
                     bankName: row.BANKNAME,
                     amount: Number(row.BAMOUNT || 0),
-                }))
+                })),
             );
             setDetailData([]);
         } catch (error) {
-            console.error(
-                "Error fetching cheque deposit summary:",
-                error
-            );
+            console.error("Error fetching cheque deposit summary:", error);
             Swal.fire({
                 // icon: "error",
                 title: "Error",
@@ -394,10 +396,7 @@ const ChequeDeposit = () => {
         }
     };
 
-    const loadDetailTable = async (
-        values,
-        selectedSummaryRows
-    ) => {
+    const loadDetailTable = async (values, selectedSummaryRows) => {
         try {
             Swal.fire({
                 title: "Loading...",
@@ -408,7 +407,10 @@ const ChequeDeposit = () => {
                     Swal.showLoading();
                 },
             });
-            const selectedBankNames = selectedSummaryRows.map((row) => row.bankName).filter(Boolean).sort();
+            const selectedBankNames = selectedSummaryRows
+                .map((row) => row.bankName)
+                .filter(Boolean)
+                .sort();
 
             const cacheKey = JSON.stringify({
                 fromDate: formatDate(values.fromDate),
@@ -425,7 +427,7 @@ const ChequeDeposit = () => {
                     detailDataCache[cacheKey].map((row) => ({
                         ...row,
                         checked: false,
-                    }))
+                    })),
                 );
                 return;
             }
@@ -441,7 +443,7 @@ const ChequeDeposit = () => {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
-                }
+                },
             );
             const rows = res?.data?.data?.rows || [];
 
@@ -461,16 +463,19 @@ const ChequeDeposit = () => {
                 return;
             }
 
-
             const mappedData = rows.map((row) => ({
                 checked: false,
                 receiptNumber: row.RECNO || "",
                 refNo: row.CHALLANO || "",
-                receiptDate: row.RECDATE ? new Date(row.RECDATE).toLocaleDateString("en-GB") : "",
+                receiptDate: row.RECDATE
+                    ? new Date(row.RECDATE).toLocaleDateString("en-GB")
+                    : "",
                 mode: row.RMODE_DESC || "",
                 department: row.DEPARTMENT || "",
                 chequeNo: row.CHEQUENO ? String(row.CHEQUENO) : "",
-                chequeDate: row.CHEQDT ? new Date(row.CHEQDT).toLocaleDateString("en-GB") : "",
+                chequeDate: row.CHEQDT
+                    ? new Date(row.CHEQDT).toLocaleDateString("en-GB")
+                    : "",
                 bankName: row.BANKNAME || "",
                 amount: Number(row.AMOUNT || 0),
                 deptId: row.DEPTID,
@@ -478,21 +483,16 @@ const ChequeDeposit = () => {
                 propNo: row.PROPNO,
             }));
 
-            setDetailDataCache((prev) => ({ ...prev, [cacheKey]: mappedData, }));
+            setDetailDataCache((prev) => ({ ...prev, [cacheKey]: mappedData }));
 
             setDetailData(mappedData);
         } catch (error) {
-            console.error(
-                "Error fetching cheque deposit details:",
-                error
-            );
+            console.error("Error fetching cheque deposit details:", error);
 
             Swal.fire({
                 // icon: "error",
                 title: "Error",
-                text:
-                    error?.response?.data?.message ||
-                    "Failed to fetch detail data.",
+                text: error?.response?.data?.message || "Failed to fetch detail data.",
             });
 
             setDetailData([]);
@@ -501,33 +501,28 @@ const ChequeDeposit = () => {
         }
     };
 
-    const handleSummarySelectAll = async (
-        checked,
-        values
-    ) => {
-        const updated = summaryData.map((row) => ({ ...row, checked: !!checked, }));
+    const handleSummarySelectAll = async (checked, values) => {
+        const updated = summaryData.map((row) => ({ ...row, checked: !!checked }));
 
         setSummaryData(updated);
 
-        if (!checked) { setDetailData([]); return; }
+        if (!checked) {
+            setDetailData([]);
+            return;
+        }
 
         // Load second table for all selected rows
         await loadDetailTable(values, updated);
     };
 
-    const handleSummaryRowCheck = async (
-        row,
-        checked,
-        values
-    ) => {
+    const handleSummaryRowCheck = async (row, checked, values) => {
         const updated = summaryData.map((item) =>
-            item === row ? { ...item, checked: !!checked } : item);
+            item === row ? { ...item, checked: !!checked } : item,
+        );
 
         setSummaryData(updated);
 
-        const selectedRows = updated.filter(
-            (item) => item.checked
-        );
+        const selectedRows = updated.filter((item) => item.checked);
 
         if (selectedRows.length === 0) {
             setDetailData([]);
@@ -542,15 +537,13 @@ const ChequeDeposit = () => {
             prev.map((row) => ({
                 ...row,
                 checked: !!checked,
-            }))
+            })),
         );
     };
 
     const handleDetailRowCheck = (row, checked) => {
         setDetailData((prev) =>
-            prev.map((item) =>
-                item === row ? { ...item, checked } : item
-            )
+            prev.map((item) => (item === row ? { ...item, checked } : item)),
         );
     };
 
@@ -623,10 +616,9 @@ const ChequeDeposit = () => {
                     let modeCode = "4";
                     const modeText = (row.mode || "").toLowerCase();
 
-                    if (modeText === "cheque") { modeCode = "189"; }
-                    else if (
-                        modeText === "pay order" || modeText === "dd / po"
-                    ) {
+                    if (modeText === "cheque") {
+                        modeCode = "189";
+                    } else if (modeText === "pay order" || modeText === "dd / po") {
                         modeCode = "191";
                     }
                     return [
@@ -668,20 +660,22 @@ const ChequeDeposit = () => {
                 },
             });
 
-            const res = await axios.post(`${BASE_URL}/api/ChequeDepo/savecashierreceipt`, payload,
+            const res = await axios.post(
+                `${BASE_URL}/api/ChequeDepo/savecashierreceipt`,
+                payload,
                 {
-                    headers: { Authorization: `Bearer ${token}`, },
-                }
+                    headers: { Authorization: `Bearer ${token}` },
+                },
             );
             Swal.close();
 
             const result = res?.data?.data;
-            console.log("result", result)
+            console.log("result", result);
             if (result?.errorCode === -100) {
                 const refNo = result?.returnStr;
 
                 const transactionNoMatch = result?.errorMsg?.match(
-                    /Transaction No\.\s*:\s*(\d+)/
+                    /Transaction No\.\s*:\s*(\d+)/,
                 );
 
                 const transactionNo = transactionNoMatch?.[1] || "";
@@ -711,12 +705,11 @@ const ChequeDeposit = () => {
                             headers: {
                                 Authorization: `Bearer ${token}`,
                             },
-                        }
+                        },
                     );
                     Swal.close();
 
-                    const pdfUrl =
-                        pdfRes?.data?.pdfUrl || pdfRes?.data?.data?.pdfUrl;
+                    const pdfUrl = pdfRes?.data?.pdfUrl || pdfRes?.data?.data?.pdfUrl;
 
                     await Swal.fire({
                         // icon: "success",
@@ -728,7 +721,6 @@ const ChequeDeposit = () => {
 
                     if (pdfUrl) {
                         window.open(pdfUrl, "_blank");
-
                     }
 
                     // Reset Formik form
@@ -762,7 +754,9 @@ const ChequeDeposit = () => {
                     await Swal.fire({
                         // icon: "success",
                         title: "Transaction Saved",
-                        text: result?.errorMsg || `Transaction saved successfully. Reference No: ${refNo}`,
+                        text:
+                            result?.errorMsg ||
+                            `Transaction saved successfully. Reference No: ${refNo}`,
                     });
                 }
             } else {
@@ -782,7 +776,10 @@ const ChequeDeposit = () => {
             Swal.fire({
                 // icon: "error",
                 title: "Error",
-                text: error?.response?.data?.error || error?.response?.data?.message || "Failed to save transaction.",
+                text:
+                    error?.response?.data?.error ||
+                    error?.response?.data?.message ||
+                    "Failed to save transaction.",
             });
         }
     };
@@ -790,18 +787,10 @@ const ChequeDeposit = () => {
     const totalSelectedAmount = useMemo(() => {
         return detailData
             .filter((item) => item.checked)
-            .reduce(
-                (sum, item) => sum + Number(item.amount || 0),
-                0
-            );
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
     }, [detailData]);
 
-    const summaryHeaders = [
-        "Select All",
-        "Department",
-        "Bank Name",
-        "Amount",
-    ];
+    const summaryHeaders = ["Select All", "Department", "Bank Name", "Amount"];
 
     const summaryKeyMapping = {
         "Select All": "checked",
@@ -839,13 +828,10 @@ const ChequeDeposit = () => {
     return (
         <Formik initialValues={initialValues} onSubmit={() => { }}>
             {({ values, setFieldValue, resetForm }) => {
-
+                console.log("value s:", values)
                 return (
                     <Form>
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                        >
+                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                             <Card className="border shadow-sm">
                                 <CardHeader className="border-b">
                                     <CardTitle className="text-xl font-semibold">
@@ -855,7 +841,9 @@ const ChequeDeposit = () => {
 
                                 <CardContent className="p-4 md:p-6 space-y-6">
                                     <div className="border rounded-md p-4 md:p-6 space-y-4">
-                                        <div className={`grid grid-cols-1 gap-4 ${values.department === "7" ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
+                                        <div
+                                            className={`grid grid-cols-1 gap-4 ${values.department === "7" ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}
+                                        >
                                             <FieldRow label="विभाग">
                                                 <Select
                                                     value={values.department}
@@ -872,16 +860,15 @@ const ChequeDeposit = () => {
                                                         await fetchZones(value);
                                                     }}
                                                 >
-                                                    <SelectTrigger className={`${values.department === "7" ? 'w-60 overflow-hidden' : 'w-full overflow-hidden'}`}>
+                                                    <SelectTrigger
+                                                        className={`${values.department === "7" ? "w-60 overflow-hidden" : "w-full overflow-hidden"}`}
+                                                    >
                                                         <SelectValue placeholder="-- Select --" />
                                                     </SelectTrigger>
 
                                                     <SelectContent>
                                                         {departmentList.map((item) => (
-                                                            <SelectItem
-                                                                key={item.value}
-                                                                value={item.value}
-                                                            >
+                                                            <SelectItem key={item.value} value={item.value}>
                                                                 {item.label}
                                                             </SelectItem>
                                                         ))}
@@ -911,10 +898,7 @@ const ChequeDeposit = () => {
 
                                                     <SelectContent>
                                                         {zoneList.map((item) => (
-                                                            <SelectItem
-                                                                key={item.value}
-                                                                value={item.value}
-                                                            >
+                                                            <SelectItem key={item.value} value={item.value}>
                                                                 {item.label}
                                                             </SelectItem>
                                                         ))}
@@ -939,10 +923,7 @@ const ChequeDeposit = () => {
 
                                                         <SelectContent>
                                                             {collectionList.map((item) => (
-                                                                <SelectItem
-                                                                    key={item.value}
-                                                                    value={item.value}
-                                                                >
+                                                                <SelectItem key={item.value} value={item.value}>
                                                                     {item.label}
                                                                 </SelectItem>
                                                             ))}
@@ -956,28 +937,21 @@ const ChequeDeposit = () => {
                                             <FieldRow label="दिनांक पासून">
                                                 <DatePicker
                                                     value={values.fromDate}
-                                                    onChange={(date) =>
-                                                        setFieldValue("fromDate", date)
-                                                    }
+                                                    onChange={(date) => setFieldValue("fromDate", date)}
                                                 />
                                             </FieldRow>
 
                                             <FieldRow label="दिनांक पर्यंत">
                                                 <DatePicker
                                                     value={values.toDate}
-                                                    onChange={(date) =>
-                                                        setFieldValue("toDate", date)
-                                                    }
+                                                    onChange={(date) => setFieldValue("toDate", date)}
                                                 />
                                             </FieldRow>
                                         </div>
                                     </div>
 
                                     <div className="flex justify-center gap-3">
-                                        <Button
-                                            type="button"
-                                            onClick={() => handleSearch(values)}
-                                        >
+                                        <Button type="button" onClick={() => handleSearch(values)}>
                                             Search
                                         </Button>
                                         <Button
@@ -999,7 +973,6 @@ const ChequeDeposit = () => {
                                         </Button>
                                     </div>
 
-
                                     {summaryData.length > 0 && (
                                         <>
                                             <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
@@ -1012,13 +985,9 @@ const ChequeDeposit = () => {
                                                         loadingMessage="Searching GL..."
                                                         noOptionsMessage="No Data Found"
                                                         onChange={(option) => {
-                                                            const selectedValue =
-                                                                option?.value || "";
+                                                            const selectedValue = option?.value || "";
 
-                                                            setFieldValue(
-                                                                "glcode",
-                                                                selectedValue
-                                                            );
+                                                            setFieldValue("glcode", selectedValue);
 
                                                             // Reset लेखाशीर्ष
                                                             setFieldValue("accno", "");
@@ -1041,10 +1010,7 @@ const ChequeDeposit = () => {
                                                         loadingMessage="Searching..."
                                                         noOptionsMessage="No Data Found"
                                                         onChange={(option) =>
-                                                            setFieldValue(
-                                                                "accno",
-                                                                option?.value || ""
-                                                            )
+                                                            setFieldValue("accno", option?.value || "")
                                                         }
                                                         placeholder="लेखाशीर्ष निवडा"
                                                     />
@@ -1054,10 +1020,7 @@ const ChequeDeposit = () => {
                                                     <DatePicker
                                                         value={values.depositDate}
                                                         onChange={(date) =>
-                                                            setFieldValue(
-                                                                "depositDate",
-                                                                date
-                                                            )
+                                                            setFieldValue("depositDate", date)
                                                         }
                                                     />
                                                 </FieldRow>
@@ -1068,17 +1031,10 @@ const ChequeDeposit = () => {
                                                 data={summaryData}
                                                 keyMapping={summaryKeyMapping}
                                                 onSelectAllChange={(checked) =>
-                                                    handleSummarySelectAll(
-                                                        checked,
-                                                        values
-                                                    )
+                                                    handleSummarySelectAll(checked, values)
                                                 }
                                                 onRowCheckChange={(row, checked) =>
-                                                    handleSummaryRowCheck(
-                                                        row,
-                                                        checked,
-                                                        values
-                                                    )
+                                                    handleSummaryRowCheck(row, checked, values)
                                                 }
                                             />
                                         </>
@@ -1090,12 +1046,8 @@ const ChequeDeposit = () => {
                                                 headers={detailHeaders}
                                                 data={detailData}
                                                 keyMapping={detailKeyMapping}
-                                                onSelectAllChange={
-                                                    handleDetailSelectAll
-                                                }
-                                                onRowCheckChange={
-                                                    handleDetailRowCheck
-                                                }
+                                                onSelectAllChange={handleDetailSelectAll}
+                                                onRowCheckChange={handleDetailRowCheck}
                                             />
 
                                             <div className="max-w-xs">
@@ -1110,9 +1062,7 @@ const ChequeDeposit = () => {
                                             <div className="flex justify-center">
                                                 <Button
                                                     type="button"
-                                                    onClick={() =>
-                                                        handleSave(values, resetForm)
-                                                    }
+                                                    onClick={() => handleSave(values, resetForm)}
                                                 >
                                                     Save
                                                 </Button>
@@ -1142,4 +1092,3 @@ const FieldRow = ({ label, children }) => {
 };
 
 export default ChequeDeposit;
-
