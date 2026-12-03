@@ -129,7 +129,9 @@ const numberToMarathiWords = (num) => {
       return getWords(Math.floor(n / 100000)) + " लाख " + getWords(n % 100000);
     }
 
-    return getWords(Math.floor(n / 10000000)) + " कोटी " + getWords(n % 10000000);
+    return (
+      getWords(Math.floor(n / 10000000)) + " कोटी " + getWords(n % 10000000)
+    );
   };
 
   if (!num || num === 0) return "शून्य रुपये";
@@ -170,12 +172,14 @@ const generateReceiptPDF = async ({
   instrumentDate,
 }) => {
   try {
-    const templatePath = path.resolve(__dirname, "../../templates/Receipt.html");
+    const templatePath = path.resolve(
+      __dirname,
+      "../../templates/Receipt.html",
+    );
     const htmlTemplate = fs.readFileSync(templatePath, "utf8");
     const template = Handlebars.compile(htmlTemplate);
 
     const logo = imageToBase64(corporationLogo);
-
 
     // ================= FORMAT =================
     const formatDate = (date) => {
@@ -189,7 +193,8 @@ const generateReceiptPDF = async ({
       const d = new Date(date);
       if (isNaN(d.getTime())) return "";
       // Indian FY runs April 1 → March 31
-      const year = d.getMonth() + 1 >= 4 ? d.getFullYear() : d.getFullYear() - 1;
+      const year =
+        d.getMonth() + 1 >= 4 ? d.getFullYear() : d.getFullYear() - 1;
       return `${year}-${String(year + 1).slice(-2)}`;
     };
 
@@ -246,9 +251,7 @@ const generateReceiptPDF = async ({
             {
               mode: modeLabelMap[mode] || mode,
               instrumentNumber: instrumentNumber || "",
-              instrumentDate: instrumentDate
-                ? formatDate(instrumentDate)
-                : "",
+              instrumentDate: instrumentDate ? formatDate(instrumentDate) : "",
               bankName:
                 bankName && branchName
                   ? `${bankName} - ${branchName}`
@@ -259,13 +262,15 @@ const generateReceiptPDF = async ({
               }),
             },
           ]
-        : []; 
+        : [];
 
-    const currentTimestamp = new Date().toLocaleString("en-GB", { /* ... */ });
+    const currentTimestamp = new Date().toLocaleString("en-GB", {
+      /* ... */
+    });
 
     const html = template({
       rows,
-      payments,              
+      payments,
       total: total.toFixed(2),
       discount,
       netTotal,
@@ -279,7 +284,7 @@ const generateReceiptPDF = async ({
       corporationName,
       transNo,
       userId,
-      receiptType,           
+      receiptType,
       mode,
       ifscCode,
       bankName,
@@ -292,7 +297,7 @@ const generateReceiptPDF = async ({
       printTimestamp: currentTimestamp,
       signatoryName: userId || "",
       financialYear: getFinancialYear(data[0].TRANSDATE),
-      receivedFrom: data[0].PARTYNAME || "",
+      receivedFrom: data[0].APPLICANT || "",
       remarks: data[0].TRANSTYPE || "",
     });
     // const browser = await puppeteer.launch({
@@ -300,7 +305,10 @@ const generateReceiptPDF = async ({
     //   args: ["--no-sandbox"],
     // });
 
-    const chromePath = path.resolve(__dirname, "../../../node_modules/puppeteer/.cache/puppeteer/chrome/win64-135.0.7049.84/chrome-win64/chrome.exe");
+    const chromePath = path.resolve(
+      __dirname,
+      "../../../node_modules/puppeteer/.cache/puppeteer/chrome/win64-135.0.7049.84/chrome-win64/chrome.exe",
+    );
 
     const launchOptions = {
       headless: true,
