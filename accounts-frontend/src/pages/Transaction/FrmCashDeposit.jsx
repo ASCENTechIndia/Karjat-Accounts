@@ -78,7 +78,7 @@ const FrmCashDeposit = () => {
     if (!date) return null;
     const d = new Date(date);
     const day = String(d.getDate()).padStart(2, "0");
-    const month = d.toLocaleString('en', { month: 'short' }).toUpperCase();
+    const month = d.toLocaleString("en", { month: "short" }).toUpperCase();
     const year = d.getFullYear();
     return `${day}-${month}-${year}`;
   };
@@ -95,19 +95,22 @@ const FrmCashDeposit = () => {
   const fetchVibhag = async () => {
     try {
       if (!ulbId) return;
-      
+
       const res = await axios.post(
         `${BASE_URL}/api/Receipt/departments`,
         { ulbid: Number(ulbId) },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      
+
       if (res?.data?.ok) {
         const formatted = res.data.data.map((l) => ({
           label: l.DEPTNAME,
           value: String(l.DEPTID),
         }));
-        const allFormatted = [{ value: "-1", label: "-- ALL --" }, ...formatted];
+        const allFormatted = [
+          { value: "-1", label: "-- ALL --" },
+          ...formatted,
+        ];
         setVibhagOptions(allFormatted);
       }
     } catch (err) {
@@ -121,19 +124,22 @@ const FrmCashDeposit = () => {
         setPrabhagOptions([{ value: "-1", label: "-- ALL --" }]);
         return;
       }
-      
+
       const res = await axios.post(
         `${BASE_URL}/api/FrmCashDeposit/zones-by-department`,
         { deptId: deptId, ulbId: Number(ulbId) },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      
+
       if (res?.data?.ok && res?.data?.data?.success) {
         const formatted = res.data.data.list.map((l) => ({
           label: l.NAME,
           value: String(l.ID),
         }));
-        const allFormatted = [{ value: "-1", label: "-- ALL --" }, ...formatted];
+        const allFormatted = [
+          { value: "-1", label: "-- ALL --" },
+          ...formatted,
+        ];
         setPrabhagOptions(allFormatted);
       }
     } catch (err) {
@@ -147,19 +153,22 @@ const FrmCashDeposit = () => {
         setCollCenOptions([{ value: "-1", label: "-- ALL --" }]);
         return;
       }
-      
+
       const res = await axios.post(
         `${BASE_URL}/api/RptChequeDishonour/collection-centers`,
         { zoneId: zoneId },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      
+
       if (res?.data?.ok && res?.data?.data?.success) {
         const formatted = res.data.data.list.map((l) => ({
           label: l.NAME,
           value: String(l.ID),
         }));
-        const allFormatted = [{ value: "-1", label: "-- ALL --" }, ...formatted];
+        const allFormatted = [
+          { value: "-1", label: "-- ALL --" },
+          ...formatted,
+        ];
         setCollCenOptions(allFormatted);
       }
     } catch (err) {
@@ -170,16 +179,16 @@ const FrmCashDeposit = () => {
   const fetchDenominations = async () => {
     try {
       setTableLoading(true);
-    
+
       const res = await axios.post(
         `${BASE_URL}/api/FrmCashDeposit/denominations`,
         {},
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      
+
       if (res?.data?.data?.success) {
         const formatted = res.data.data.list.map((d) => ({
-          ID: d.ID,    
+          ID: d.ID,
           NAME: d.NAME,
           count: 0,
           total: 0,
@@ -202,11 +211,16 @@ const FrmCashDeposit = () => {
     }
   };
 
-  const fetchTransactions = async (values, recNos = [], accNos = [], challanNos = []) => {
+  const fetchTransactions = async (
+    values,
+    recNos = [],
+    accNos = [],
+    challanNos = [],
+  ) => {
     try {
       setLoading(true);
       setTableLoading(true);
-      
+
       const payload = {
         ulbId: Number(ulbId),
         deptId: values.vibhag === "-1" ? null : values.vibhag,
@@ -218,13 +232,13 @@ const FrmCashDeposit = () => {
         accNos: accNos.length > 0 ? accNos : null,
         challanNos: challanNos.length > 0 ? challanNos : null,
       };
-      
+
       const res = await axios.post(
         `${BASE_URL}/api/FrmCashDeposit/transactions`,
         payload,
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      
+
       if (res?.data?.data?.success) {
         setTransactionData(res.data.data.list);
         setSelectedTransactions(new Set());
@@ -234,15 +248,15 @@ const FrmCashDeposit = () => {
         if (res.data.message !== "No transactions found") {
           Swal.fire({
             text: res.data.message || "कोणतीही माहिती उपलब्ध नाही",
-            confirmButtonColor: '#1e3a8a'
+            confirmButtonColor: "#1e3a8a",
           });
         }
       }
     } catch (err) {
       console.error("Fetch Error:", err);
-      Swal.fire({ 
-        text: err.response?.data?.message || "सर्व्हर त्रुटी निर्माण झाली आहे", 
-        confirmButtonColor: '#1e3a8a' 
+      Swal.fire({
+        text: err.response?.data?.message || "सर्व्हर त्रुटी निर्माण झाली आहे",
+        confirmButtonColor: "#1e3a8a",
       });
     } finally {
       setTableLoading(false);
@@ -253,7 +267,7 @@ const FrmCashDeposit = () => {
   const fetchTapshilReceipts = async (values) => {
     try {
       setLoading(true);
-      
+
       const payload = {
         ulbId: Number(ulbId),
         deptId: values.vibhag === "-1" ? null : values.vibhag,
@@ -262,13 +276,13 @@ const FrmCashDeposit = () => {
         fromDate: formatDateForAPI(values.fromDate),
         toDate: formatDateForAPI(values.toDate),
       };
-      
+
       const res = await axios.post(
         `${BASE_URL}/api/FrmCashDeposit/tapshil-receipts`,
         payload,
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      
+
       if (res?.data?.data?.success) {
         setTapshilReceipts(res.data.data.list);
         setSelectedTapshil(new Set());
@@ -276,14 +290,14 @@ const FrmCashDeposit = () => {
         setTapshilReceipts([]);
         Swal.fire({
           text: res.data.message || "कोणतीही माहिती उपलब्ध नाही",
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: "#1e3a8a",
         });
       }
     } catch (err) {
       console.error("Fetch Error:", err);
-      Swal.fire({ 
-        text: err.response?.data?.message || "सर्व्हर त्रुटी निर्माण झाली आहे", 
-        confirmButtonColor: '#1e3a8a' 
+      Swal.fire({
+        text: err.response?.data?.message || "सर्व्हर त्रुटी निर्माण झाली आहे",
+        confirmButtonColor: "#1e3a8a",
       });
     } finally {
       setLoading(false);
@@ -293,7 +307,7 @@ const FrmCashDeposit = () => {
   const fetchLekhashirshDetails = async (values) => {
     try {
       setLoading(true);
-      
+
       const payload = {
         ulbId: Number(ulbId),
         deptId: values.vibhag === "-1" ? null : values.vibhag,
@@ -302,13 +316,13 @@ const FrmCashDeposit = () => {
         fromDate: formatDateForAPI(values.fromDate),
         toDate: formatDateForAPI(values.toDate),
       };
-      
+
       const res = await axios.post(
         `${BASE_URL}/api/FrmCashDeposit/lekhashirsh`,
         payload,
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      
+
       if (res?.data?.data?.success) {
         setLekhashirshDetails(res.data.data.list);
         setSelectedLekhashirsh(new Set());
@@ -316,14 +330,14 @@ const FrmCashDeposit = () => {
         setLekhashirshDetails([]);
         Swal.fire({
           text: res.data.message || "कोणतीही माहिती उपलब्ध नाही",
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: "#1e3a8a",
         });
       }
     } catch (err) {
       console.error("Fetch Error:", err);
-      Swal.fire({ 
-        text: err.response?.data?.message || "सर्व्हर त्रुटी निर्माण झाली आहे", 
-        confirmButtonColor: '#1e3a8a' 
+      Swal.fire({
+        text: err.response?.data?.message || "सर्व्हर त्रुटी निर्माण झाली आहे",
+        confirmButtonColor: "#1e3a8a",
       });
     } finally {
       setLoading(false);
@@ -350,10 +364,10 @@ const FrmCashDeposit = () => {
     const newSelected = new Set(selectedTransactions);
     if (newSelected.has(index)) {
       newSelected.delete(index);
-      setTotalAmount(prev => prev - transactionData[index].AMOUNT);
+      setTotalAmount((prev) => prev - transactionData[index].AMOUNT);
     } else {
       newSelected.add(index);
-      setTotalAmount(prev => prev + transactionData[index].AMOUNT);
+      setTotalAmount((prev) => prev + transactionData[index].AMOUNT);
     }
     setSelectedTransactions(newSelected);
   };
@@ -400,7 +414,12 @@ const FrmCashDeposit = () => {
     });
     setSelectedRecNos(selectedRecNumbers);
     setIsTapshilModalOpen(false);
-    fetchTransactions(values, selectedRecNumbers, selectedAccNos, selectedChallanNos);
+    fetchTransactions(
+      values,
+      selectedRecNumbers,
+      selectedAccNos,
+      selectedChallanNos,
+    );
   };
 
   const handleSelectAllLekhashirsh = () => {
@@ -439,7 +458,12 @@ const FrmCashDeposit = () => {
     setSelectedAccNos(selectedAccNumbers);
     setSelectedChallanNos(selectedChallanNumbers);
     setIsLekhashirshModalOpen(false);
-    fetchTransactions(values, selectedRecNos, selectedAccNumbers, selectedChallanNumbers);
+    fetchTransactions(
+      values,
+      selectedRecNos,
+      selectedAccNumbers,
+      selectedChallanNumbers,
+    );
   };
 
   const handleFormSubmit = async (values, { setSubmitting }) => {
@@ -454,30 +478,29 @@ const FrmCashDeposit = () => {
       //     return;
       //   }
       // }
-      
+
       const validationResult = FrmCashDepositValidationSchema.safeParse(values);
       if (!validationResult.success) {
         const firstError = validationResult.error.issues[0];
         Swal.fire({
           text: firstError.message,
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: "#1e3a8a",
         });
         setSubmitting(false);
         return;
       }
-      
+
       setSelectedRecNos([]);
       setSelectedAccNos([]);
       setSelectedChallanNos([]);
-      
+
       setShowTables(true);
-      
+
       await Promise.all([
         fetchTransactions(values),
         fetchDenominations(),
-        fetchGLCodes()
+        fetchGLCodes(),
       ]);
-      
     } catch (err) {
       console.error("Submit Error:", err);
     } finally {
@@ -487,13 +510,13 @@ const FrmCashDeposit = () => {
 
   const handleResetForm = (resetForm) => {
     Swal.fire({
-      title: 'निश्चिती?',
+      title: "निश्चिती?",
       text: "सर्व माहिती हटवायची आहे का?",
       showCancelButton: true,
-      confirmButtonColor: '#dc2626',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'होय, हटवा',
-      cancelButtonText: 'रद्द करा'
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: "होय, हटवा",
+      cancelButtonText: "रद्द करा",
     }).then((result) => {
       if (result.isConfirmed) {
         resetForm();
@@ -516,8 +539,8 @@ const FrmCashDeposit = () => {
         setShowTables(false);
         Swal.fire({
           text: "फॉर्म रीसेट झाला",
-          confirmButtonColor: '#1e3a8a',
-          timer: 1500
+          confirmButtonColor: "#1e3a8a",
+          timer: 1500,
         });
       }
     });
@@ -529,28 +552,45 @@ const FrmCashDeposit = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res?.data?.data) {
-        const formatted = res.data.data.map((g) => ({
-          label: g.GLSEARCHNAME,
-          value: String(g.GLFUNCTION),
-        }));
+        // const formatted = res.data.data.map((g) => ({
+        //   label: g.GLSEARCHNAME,
+        //   value: String(g.GLFUNCTION),
+        // }));
+        // setGlCodes(formatted);
+
+        // showing gl options only for 043 and 041 for now
+        const formatted = res.data.data
+          .filter((g) => {
+            return (
+              String(g.GLFUNCTION).includes("043") ||
+              String(g.GLFUNCTION).includes("041") ||
+              String(g.GLFUNCTION).includes("43") ||
+              String(g.GLFUNCTION).includes("41")
+            );
+          })
+          .map((item) => ({
+            label: item.GLSEARCHNAME,
+            value: String(item.GLFUNCTION),
+          }));
         setGlCodes(formatted);
       }
     } catch (err) {
       console.error("Error fetching GL codes:", err);
+      setGlCodes([])
     }
   };
-  
+
   const fetchLedger = async (glcode) => {
     try {
       if (!glcode || !ulbId) return;
       console.log("Fetching ledger for GL code:", glcode);
-      
+
       const res = await axios.post(
         `${BASE_URL}/api/FrmTransfer/credit-leasure`,
         { corp_id: Number(ulbId), glcode: Number(glcode) },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      
+
       if (res?.data?.data?.success) {
         const formatted = res.data.data.rows.map((l) => ({
           label: l.ACCNAME,
@@ -563,7 +603,13 @@ const FrmCashDeposit = () => {
     }
   };
 
-  const handlePrintPDF = async (selectedGL, selectedLedger, refNo, transNo, hasDenomination = true) => {
+  const handlePrintPDF = async (
+    selectedGL,
+    selectedLedger,
+    refNo,
+    transNo,
+    hasDenomination = true,
+  ) => {
     try {
       const loader = Swal.fire({
         title: "Generating PDF...",
@@ -580,13 +626,13 @@ const FrmCashDeposit = () => {
           glName: selectedGL?.label,
           ledgerName: selectedLedger?.label,
           transNo: transNo,
-          hasDenomination
+          hasDenomination,
         },
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       loader.close();
@@ -620,12 +666,12 @@ const FrmCashDeposit = () => {
       if (selectedTransactions.size === 0) {
         Swal.fire({
           text: "कृपया किमान एक रेकॉर्ड निवडा",
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: "#1e3a8a",
         });
         return;
       }
 
-      const hasAnyDenomination = denominations.some(d => d.count > 0);
+      const hasAnyDenomination = denominations.some((d) => d.count > 0);
       // if (!hasAnyDenomination) {
       //   Swal.fire({
       //     text: "कृपया किमान एक Denomination तपशील भरा",
@@ -634,11 +680,11 @@ const FrmCashDeposit = () => {
       //   return;
       // }
 
-      const hasInvalidCount = denominations.some(d => d.count < 0);
+      const hasInvalidCount = denominations.some((d) => d.count < 0);
       if (hasInvalidCount) {
         Swal.fire({
           text: "Denomination मध्ये ऋण (negative) रक्कम असू शकत नाही",
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: "#1e3a8a",
         });
         return;
       }
@@ -650,9 +696,9 @@ const FrmCashDeposit = () => {
         if (totalAmt !== totalDenomAmt) {
           Swal.fire({
             text: `Denomination Amount (${totalDenomAmt.toLocaleString(
-              "en-IN"
+              "en-IN",
             )}) आणि Total Amount (${totalAmt.toLocaleString(
-              "en-IN"
+              "en-IN",
             )}) जुळत नाही`,
             confirmButtonColor: "#1e3a8a",
           });
@@ -663,7 +709,7 @@ const FrmCashDeposit = () => {
       if (!depositDate) {
         Swal.fire({
           text: "डेपोसिट तारीख रिक्त असू शकत नाही",
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: "#1e3a8a",
         });
         return;
       }
@@ -671,7 +717,7 @@ const FrmCashDeposit = () => {
       if (!deptCode) {
         Swal.fire({
           text: "डेबिट जी.एल. रिक्त असू शकत नाही",
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: "#1e3a8a",
         });
         return;
       }
@@ -679,7 +725,7 @@ const FrmCashDeposit = () => {
       if (!ledger) {
         Swal.fire({
           text: "डेबिट खाते रिक्त असू शकत नाही",
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: "#1e3a8a",
         });
         return;
       }
@@ -691,8 +737,11 @@ const FrmCashDeposit = () => {
       const transType = "1";
       const debitGL = deptCode;
       const debitAcc = ledger;
-      const collId = (values.colCen === "-1" || values.colCen === "0" || values.colCen === "") ? "" : values.colCen;
-      
+      const collId =
+        values.colCen === "-1" || values.colCen === "0" || values.colCen === ""
+          ? ""
+          : values.colCen;
+
       const receiptMst = [
         transDate,
         voucherNo,
@@ -706,7 +755,7 @@ const FrmCashDeposit = () => {
         "",
         "",
         "0",
-        collId || ""
+        collId || "",
       ].join("~");
 
       let receiptDtl = "";
@@ -717,15 +766,13 @@ const FrmCashDeposit = () => {
           selectedRows.push(row);
           const recNo = "";
           const recDate = "";
-          // const recNo = row.RECNO ?? "";      
+          // const recNo = row.RECNO ?? "";
           // const recDate = row.RECDATE ? formatDateForAPI(new Date(row.RECDATE)) : "";
           const mode = "1";
           const department = String(row.DEPTID ?? "");
           const amount = String(row.AMOUNT ?? "0");
           const zoneId = String(
-            values.prabhag !== "-1"
-              ? values.prabhag
-              : "-1"
+            values.prabhag !== "-1" ? values.prabhag : "-1",
           );
           const cashierType = "Cash";
           const cheqNo = "";
@@ -735,32 +782,33 @@ const FrmCashDeposit = () => {
           const accno = row.ACCNO ?? "";
           const glcodeS = String(row.GLCODEG ?? "");
           const accnoS = String(row.ACCNOG ?? "");
-          
-          receiptDtl += [
-            String(recNo ?? ""),
-            String(recDate ?? ""),
-            String(mode ?? ""),
-            String(department ?? ""),
-            String(amount ?? ""),
-            String(zoneId ?? ""),
-            String(cashierType ?? ""),
-            String(cheqNo ?? ""),
-            String(cheqDt ?? ""),
-            String(bankName ?? ""),
-            String(glcode ?? ""),
-            String(accno ?? ""),
-            String(glcodeS ?? ""),
-            String(accnoS ?? "")
-          ].join("#") + "$";
+
+          receiptDtl +=
+            [
+              String(recNo ?? ""),
+              String(recDate ?? ""),
+              String(mode ?? ""),
+              String(department ?? ""),
+              String(amount ?? ""),
+              String(zoneId ?? ""),
+              String(cashierType ?? ""),
+              String(cheqNo ?? ""),
+              String(cheqDt ?? ""),
+              String(bankName ?? ""),
+              String(glcode ?? ""),
+              String(accno ?? ""),
+              String(glcodeS ?? ""),
+              String(accnoS ?? ""),
+            ].join("#") + "$";
         }
       });
-      
+
       receiptDtl = receiptDtl.replace(/\$$/, "");
-      
+
       if (!receiptDtl) {
         Swal.fire({
           text: "कृपया किमान एक रेकॉर्ड निवडा",
-          confirmButtonColor: '#1e3a8a'
+          confirmButtonColor: "#1e3a8a",
         });
         setLoading(false);
         return;
@@ -773,18 +821,12 @@ const FrmCashDeposit = () => {
 
       let recnos = "";
       if (selectedRecNos.length > 0) {
-        recnos = selectedRecNos
-          .map(x => `'${String(x)}'`)
-          .join(",");
+        recnos = selectedRecNos.map((x) => `'${String(x)}'`).join(",");
       }
 
-      const selectedGL = glCodes.find(
-        (g) => g.value === deptCode 
-      );
+      const selectedGL = glCodes.find((g) => g.value === deptCode);
 
-      const selectedLedger = ledgerOptions.find(
-        (l) => l.value === ledger
-      );
+      const selectedLedger = ledgerOptions.find((l) => l.value === ledger);
 
       console.log("receiptMst:", receiptMst);
       console.log("receiptDtl:", receiptDtl);
@@ -792,7 +834,7 @@ const FrmCashDeposit = () => {
 
       const bankDepositPayload = {
         ulbId: Number(ulbId),
-        userId: String(user?.userId), 
+        userId: String(user?.userId),
         paramStr: receiptMst,
         paramStr1: receiptDtl,
         paramStr2: recnos,
@@ -803,12 +845,12 @@ const FrmCashDeposit = () => {
         collId: values.colCen === "-1" ? null : values.colCen,
       };
 
-      console.log("bankDepositPayload: ", bankDepositPayload)
+      console.log("bankDepositPayload: ", bankDepositPayload);
 
       const bankRes = await axios.post(
         `${BASE_URL}/api/FrmCashDeposit/save-bank-deposit`,
         bankDepositPayload,
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
 
       console.log("bankRes: ", bankRes.data);
@@ -816,13 +858,13 @@ const FrmCashDeposit = () => {
       if (bankRes?.data?.data?.errorCode === -100) {
         const errorMsg = bankRes.data.data.errorMsg || "";
         const returnStr = bankRes.data.data.returnStr || "";
-        
+
         console.log("Bank Success - ErrorMsg:", errorMsg);
         console.log("Bank Success - ReturnStr:", returnStr);
-        
+
         let receiptNo = "";
         let transNo = "";
-        
+
         const numbers = errorMsg.match(/\d+/g);
         if (numbers && numbers.length >= 2) {
           receiptNo = numbers[0];
@@ -831,14 +873,14 @@ const FrmCashDeposit = () => {
           receiptNo = numbers[0];
           transNo = returnStr || receiptNo;
         }
-        
+
         if (!receiptNo && returnStr) {
           receiptNo = returnStr;
         }
-        
+
         console.log("Extracted - ReceiptNo:", receiptNo, "TransNo:", transNo);
 
-        const hasDenomination = denominations.some(d => d.count > 0);
+        const hasDenomination = denominations.some((d) => d.count > 0);
 
         if (!hasDenomination) {
           Swal.fire({
@@ -847,42 +889,41 @@ const FrmCashDeposit = () => {
             confirmButtonColor: "#1e3a8a",
           }).then(async (result) => {
             if (result.isConfirmed) {
-
               await handlePrintPDF(
                 selectedGL,
                 selectedLedger,
                 receiptNo,
                 transNo,
-                false
+                false,
               );
 
               resetForm();
               setFormValues({
-                  vibhag: "-1",
-                  prabhag: "-1",
-                  colCen: "-1",
-                  fromDate: new Date(),
-                  toDate: new Date(),
-                });
-                setTransactionData([]);
-                setSelectedTransactions(new Set());
-                setTotalAmount(0);
-                setDenominations([]);
-                setTotalDenominationAmount(0);
-                setSelectedRecNos([]);
-                setSelectedAccNos([]);
-                setSelectedChallanNos([]);
-                setDepositDate(new Date());
-                setShowTables(false);
-                setDeptCode("");
-                setLedger("");
-                setLedgerOptions([]);
+                vibhag: "-1",
+                prabhag: "-1",
+                colCen: "-1",
+                fromDate: new Date(),
+                toDate: new Date(),
+              });
+              setTransactionData([]);
+              setSelectedTransactions(new Set());
+              setTotalAmount(0);
+              setDenominations([]);
+              setTotalDenominationAmount(0);
+              setSelectedRecNos([]);
+              setSelectedAccNos([]);
+              setSelectedChallanNos([]);
+              setDepositDate(new Date());
+              setShowTables(false);
+              setDeptCode("");
+              setLedger("");
+              setLedgerOptions([]);
             }
           });
 
           return;
         }
-        
+
         if (receiptNo) {
           let denomStr = "";
           denominations.forEach((denom) => {
@@ -891,7 +932,7 @@ const FrmCashDeposit = () => {
             }
           });
           denomStr = denomStr.replace(/\$$/, "");
-          
+
           const denomPayload = {
             ulbId: Number(ulbId),
             userId: user?.userId || user?.id || "AMCDTU",
@@ -904,27 +945,32 @@ const FrmCashDeposit = () => {
             mode: 1,
           };
 
-          console.log("denomPayload: ", denomPayload)
-          
+          console.log("denomPayload: ", denomPayload);
+
           const denomRes = await axios.post(
             `${BASE_URL}/api/FrmCashDeposit/save-cash-denomination`,
             denomPayload,
-            { headers: { Authorization: `Bearer ${token}` } }
+            { headers: { Authorization: `Bearer ${token}` } },
           );
-          
+
           console.log("denomRes: ", denomRes.data);
 
           if (denomRes?.data?.data?.errorCode === -100) {
             Swal.fire({
               text: bankRes.data.data.errorMsg,
               // icon: "success",
-              confirmButtonColor: '#1e3a8a',
-              allowOutsideClick: false
-            })
-            .then(async (result) => {
+              confirmButtonColor: "#1e3a8a",
+              allowOutsideClick: false,
+            }).then(async (result) => {
               if (result.isConfirmed) {
                 if (receiptNo) {
-                  await handlePrintPDF(selectedGL, selectedLedger, receiptNo, transNo, true);
+                  await handlePrintPDF(
+                    selectedGL,
+                    selectedLedger,
+                    receiptNo,
+                    transNo,
+                    true,
+                  );
                 }
                 resetForm();
                 setFormValues({
@@ -952,27 +998,34 @@ const FrmCashDeposit = () => {
           } else {
             Swal.fire({
               text: denomRes.data.data?.errorMsg || "Denomination save failed",
-              confirmButtonColor: '#1e3a8a'
+              confirmButtonColor: "#1e3a8a",
             });
           }
         } else {
           Swal.fire({
-            text: errorMsg || "Bank deposit saved but couldn't extract receipt/transaction details",
-            confirmButtonColor: '#1e3a8a'
+            text:
+              errorMsg ||
+              "Bank deposit saved but couldn't extract receipt/transaction details",
+            confirmButtonColor: "#1e3a8a",
           });
         }
       } else {
         Swal.fire({
-          text: bankRes.data.data?.errorMsg || bankRes.data?.message || "Bank deposit save failed",
-          confirmButtonColor: '#1e3a8a'
+          text:
+            bankRes.data.data?.errorMsg ||
+            bankRes.data?.message ||
+            "Bank deposit save failed",
+          confirmButtonColor: "#1e3a8a",
         });
       }
-      
     } catch (err) {
       console.error("Save Error:", err);
       Swal.fire({
-        text: err.response?.data?.message || err.message || "सर्व्हर त्रुटी निर्माण झाली आहे",
-        confirmButtonColor: '#1e3a8a'
+        text:
+          err.response?.data?.message ||
+          err.message ||
+          "सर्व्हर त्रुटी निर्माण झाली आहे",
+        confirmButtonColor: "#1e3a8a",
       });
     } finally {
       setLoading(false);
@@ -1000,11 +1053,10 @@ const FrmCashDeposit = () => {
       onSubmit={handleFormSubmit}
     >
       {({ values, setFieldValue, isSubmitting, handleSubmit, resetForm }) => {
-
         useEffect(() => {
           setFormValues(values);
         }, [values]);
-        
+
         return (
           <Form onSubmit={handleSubmit}>
             <motion.div variants={container} initial="hidden" animate="show">
@@ -1016,7 +1068,6 @@ const FrmCashDeposit = () => {
                 </CardHeader>
 
                 <CardContent className="p-4 space-y-6">
-                  
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                       <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
@@ -1073,7 +1124,7 @@ const FrmCashDeposit = () => {
                         className="w-full h-9"
                       />
                     </div>
-                    
+
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                       <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
                         <Label text="दिनांका पर्यंत" />
@@ -1101,7 +1152,10 @@ const FrmCashDeposit = () => {
                           </SelectTrigger>
                           <SelectContent>
                             {collCenOptions.map((option) => (
-                              <SelectItem key={option.value} value={option.value}>
+                              <SelectItem
+                                key={option.value}
+                                value={option.value}
+                              >
                                 {option.label}
                               </SelectItem>
                             ))}
@@ -1124,7 +1178,11 @@ const FrmCashDeposit = () => {
                     >
                       हटवा
                     </Button>
-                    <Button type="button" variant="outline" path="/HomePage/FrmHomePage">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      path="/HomePage/FrmHomePage"
+                    >
                       बाहेर
                     </Button>
                     <Button
@@ -1159,223 +1217,270 @@ const FrmCashDeposit = () => {
                           <span className="ml-2">लोड करत आहे...</span>
                         </div>
                       ) : (
-                         <>
-                        {transactionData.length > 0 ? (
-
                         <>
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                              <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
-                                <Label text="Deposit Date" />
-                                <span>:</span>
-                              </div>
-                              <DatePicker
-                                value={depositDate}
-                                onChange={(d) => setDepositDate(d)}
-                                className="w-full h-9"
-                              />
-                            </div>
+                          {transactionData.length > 0 ? (
+                            <>
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                                  <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
+                                    <Label text="Deposit Date" />
+                                    <span>:</span>
+                                  </div>
+                                  <DatePicker
+                                    value={depositDate}
+                                    onChange={(d) => setDepositDate(d)}
+                                    className="w-full h-9"
+                                  />
+                                </div>
 
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                              <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
-                                <Label text="विभाग संकेतांक." />
-                                <span>:</span>
-                              </div>
-                              <SearchableSelect
-                                options={glCodes}
-                                value={deptCode}
-                                onChange={(option) => {
-                                  console.log("DeptCode onChange - selected option:", option);
-                                  const val = option?.value || "";
-                                  setDeptCode(val)
-                                  setLedger("")
-                                  setLedgerOptions([]);
-                                  if (val) {
-                                    fetchLedger(val);
-                                  }
-                                }}
-                                placeholder="विभाग संकेतांक निवडा"
-                                className="w-full h-9"
-                              />
-                            </div>
-                            
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                              <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
-                                <Label text="लेखाशीर्ष" />
-                                <span>:</span>
-                              </div>
-                              <SearchableSelect
-                                options={ledgerOptions}
-                                value={ledger}
-                                onChange={(option) => {
-                                  console.log("Ledger onChange - selected option:", option);
-                                  setLedger(option?.value || "")
-                                }}
-                                placeholder="लेखाशीर्ष निवडा"
-                                disabled={!deptCode}
-                                className="w-full h-9"
-                              />
-                            </div>
-                          </div>
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                                  <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+                                    <Label text="विभाग संकेतांक." />
+                                    <span>:</span>
+                                  </div>
+                                  <SearchableSelect
+                                    options={glCodes}
+                                    value={deptCode}
+                                    onChange={(option) => {
+                                      console.log(
+                                        "DeptCode onChange - selected option:",
+                                        option,
+                                      );
+                                      const val = option?.value || "";
+                                      setDeptCode(val);
+                                      setLedger("");
+                                      setLedgerOptions([]);
+                                      if (val) {
+                                        fetchLedger(val);
+                                      }
+                                    }}
+                                    placeholder="विभाग संकेतांक निवडा"
+                                    className="w-full h-9"
+                                  />
+                                </div>
 
-                          <div className="border rounded-lg overflow-hidden mt-4">
-                            <div className="overflow-x-auto">
-                              <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
-                                <TableHeader>
-                                  <TableRow className="bg-blue-900">
-                                    <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap w-12">
-                                      <Checkbox
-                                        checked={transactionData.length > 0 && selectedTransactions.size === transactionData.length}
-                                        onCheckedChange={handleSelectAllTransactions}
-                                        className="border-white data-[state=checked]:bg-white data-[state=checked]:text-blue-900"
-                                      />
-                                    </TableHead>
-                                    <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                      Department
-                                    </TableHead>
-                                    <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                      Account Code
-                                    </TableHead>
-                                    <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                      Account Head
-                                    </TableHead>
-                                    <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                      Amount
-                                    </TableHead>
-                                  </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                  {transactionData.map((row, index) => (
-                                    <TableRow key={index} className="hover:bg-gray-50">
-                                      <TableCell className="p-2 text-center">
-                                        <Checkbox
-                                          checked={selectedTransactions.has(index)}
-                                          onCheckedChange={() => handleTransactionSelect(index)}
-                                          // className="border border-black"
-                                        />
-                                      </TableCell>
-                                      <TableCell className="p-2 text-center">
-                                        {row.DEPARTMENT}
-                                      </TableCell>
-                                      <TableCell className="p-2 text-center">
-                                        {row.ACCNO}
-                                      </TableCell>
-                                      <TableCell className="p-2 text-center">
-                                        {row.ACCOUNTNAME}
-                                      </TableCell>
-                                      <TableCell className="p-2 text-center font-medium">
-                                        {row.AMOUNT?.toLocaleString('en-IN')}
-                                      </TableCell>
-                                    </TableRow>
-                                  ))}
-                                  {transactionData.length === 0 && (
-                                    <TableRow>
-                                      <TableCell colSpan={5} className="text-center py-8 text-gray-500">
-                                        कोणतीही माहिती उपलब्ध नाही
-                                      </TableCell>
-                                    </TableRow>
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                                  <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+                                    <Label text="लेखाशीर्ष" />
+                                    <span>:</span>
+                                  </div>
+                                  <SearchableSelect
+                                    options={ledgerOptions}
+                                    value={ledger}
+                                    onChange={(option) => {
+                                      console.log(
+                                        "Ledger onChange - selected option:",
+                                        option,
+                                      );
+                                      setLedger(option?.value || "");
+                                    }}
+                                    placeholder="लेखाशीर्ष निवडा"
+                                    disabled={!deptCode}
+                                    className="w-full h-9"
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="border rounded-lg overflow-hidden mt-4">
+                                <div className="overflow-x-auto">
+                                  <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
+                                    <TableHeader>
+                                      <TableRow className="bg-blue-900">
+                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap w-12">
+                                          <Checkbox
+                                            checked={
+                                              transactionData.length > 0 &&
+                                              selectedTransactions.size ===
+                                                transactionData.length
+                                            }
+                                            onCheckedChange={
+                                              handleSelectAllTransactions
+                                            }
+                                            className="border-white data-[state=checked]:bg-white data-[state=checked]:text-blue-900"
+                                          />
+                                        </TableHead>
+                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                          Department
+                                        </TableHead>
+                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                          Account Code
+                                        </TableHead>
+                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                          Account Head
+                                        </TableHead>
+                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                          Amount
+                                        </TableHead>
+                                      </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                      {transactionData.map((row, index) => (
+                                        <TableRow
+                                          key={index}
+                                          className="hover:bg-gray-50"
+                                        >
+                                          <TableCell className="p-2 text-center">
+                                            <Checkbox
+                                              checked={selectedTransactions.has(
+                                                index,
+                                              )}
+                                              onCheckedChange={() =>
+                                                handleTransactionSelect(index)
+                                              }
+                                              // className="border border-black"
+                                            />
+                                          </TableCell>
+                                          <TableCell className="p-2 text-center">
+                                            {row.DEPARTMENT}
+                                          </TableCell>
+                                          <TableCell className="p-2 text-center">
+                                            {row.ACCNO}
+                                          </TableCell>
+                                          <TableCell className="p-2 text-center">
+                                            {row.ACCOUNTNAME}
+                                          </TableCell>
+                                          <TableCell className="p-2 text-center font-medium">
+                                            {row.AMOUNT?.toLocaleString(
+                                              "en-IN",
+                                            )}
+                                          </TableCell>
+                                        </TableRow>
+                                      ))}
+                                      {transactionData.length === 0 && (
+                                        <TableRow>
+                                          <TableCell
+                                            colSpan={5}
+                                            className="text-center py-8 text-gray-500"
+                                          >
+                                            कोणतीही माहिती उपलब्ध नाही
+                                          </TableCell>
+                                        </TableRow>
+                                      )}
+                                    </TableBody>
+                                  </Table>
+                                </div>
+                              </div>
+
+                              <div className="flex justify-start items-center gap-4">
+                                <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
+                                  <Label
+                                    text="Total Amount"
+                                    className="font-semibold"
+                                  />
+                                  <span>:</span>
+                                </div>
+                                <Input
+                                  type="text"
+                                  value={totalAmount.toLocaleString("en-IN")}
+                                  className="w-48 h-9 text-right font-bold bg-gray-100"
+                                  readOnly
+                                  disabled
+                                />
+                              </div>
+
+                              <div className="border rounded-lg overflow-hidden mt-6">
+                                <div className="overflow-x-auto">
+                                  <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
+                                    <TableHeader>
+                                      <TableRow className="bg-blue-900">
+                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                          Denomination
+                                        </TableHead>
+                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                          x
+                                        </TableHead>
+                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                          Count
+                                        </TableHead>
+                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                          =
+                                        </TableHead>
+                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                          Total
+                                        </TableHead>
+                                      </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                      {denominations.map((denom, index) => (
+                                        <TableRow
+                                          key={denom.ID}
+                                          className="hover:bg-gray-50"
+                                        >
+                                          <TableCell className="p-2 text-center font-medium">
+                                            {denom.NAME}
+                                          </TableCell>
+                                          <TableCell className="p-2 text-center">
+                                            ×
+                                          </TableCell>
+                                          <TableCell className="p-2 flex items-center justify-center">
+                                            <Input
+                                              type="number"
+                                              value={denom.count || ""}
+                                              onChange={(e) =>
+                                                handleDenominationCountChange(
+                                                  index,
+                                                  e.target.value,
+                                                )
+                                              }
+                                              className="w-[50%] h-9 text-center"
+                                            />
+                                          </TableCell>
+                                          <TableCell className="p-2 text-center">
+                                            =
+                                          </TableCell>
+                                          <TableCell className="p-2 text-center font-medium">
+                                            {denom.total.toLocaleString(
+                                              "en-IN",
+                                            )}
+                                          </TableCell>
+                                        </TableRow>
+                                      ))}
+                                      {denominations.length === 0 && (
+                                        <TableRow>
+                                          <TableCell
+                                            colSpan={5}
+                                            className="text-center py-8 text-gray-500"
+                                          >
+                                            कोणतीही माहिती उपलब्ध नाही
+                                          </TableCell>
+                                        </TableRow>
+                                      )}
+                                    </TableBody>
+                                  </Table>
+                                </div>
+                              </div>
+
+                              <div className="flex justify-start items-center gap-4 mt-2 w-full">
+                                <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
+                                  <Label
+                                    text="Total Amount After Denomination"
+                                    className="font-semibold"
+                                  />
+                                  <span>:</span>
+                                </div>
+                                <span className="text-md font-medium">
+                                  {totalDenominationAmount.toLocaleString(
+                                    "en-IN",
                                   )}
-                                </TableBody>
-                              </Table>
-                            </div>
-                          </div>
+                                </span>
+                              </div>
 
-                          <div className="flex justify-start items-center gap-4">
-                            <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
-                              <Label text="Total Amount" className="font-semibold" />
-                              <span>:</span>
+                              <div className="flex flex-wrap justify-center gap-4">
+                                <Button
+                                  type="button"
+                                  className="bg-blue-900"
+                                  onClick={() => handleSave(values, resetForm)}
+                                  disabled={loading}
+                                >
+                                  {loading ? "सेव्ह करत आहे..." : "Save"}
+                                </Button>
+                              </div>
+                            </>
+                          ) : (
+                            <div className="text-center py-8 text-gray-500">
+                              कोणतीही माहिती उपलब्ध नाही
                             </div>
-                            <Input
-                              type="text"
-                              value={totalAmount.toLocaleString('en-IN')}
-                              className="w-48 h-9 text-right font-bold bg-gray-100"
-                              readOnly
-                              disabled
-                            />
-                          </div>
-
-                          <div className="border rounded-lg overflow-hidden mt-6">
-                            <div className="overflow-x-auto">
-                              <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
-                                <TableHeader>
-                                  <TableRow className="bg-blue-900">
-                                    <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                      Denomination
-                                    </TableHead>
-                                    <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                      x
-                                    </TableHead>
-                                    <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                      Count
-                                    </TableHead>
-                                    <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                      =
-                                    </TableHead>
-                                    <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                      Total
-                                    </TableHead>
-                                  </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                  {denominations.map((denom, index) => (
-                                    <TableRow key={denom.ID} className="hover:bg-gray-50">
-                                      <TableCell className="p-2 text-center font-medium">
-                                        {denom.NAME}
-                                      </TableCell>
-                                      <TableCell className="p-2 text-center">×</TableCell>
-                                      <TableCell className="p-2 flex items-center justify-center">
-                                        <Input
-                                          type="number"
-                                          value={denom.count || ""}
-                                          onChange={(e) => handleDenominationCountChange(index, e.target.value)}
-                                          className="w-[50%] h-9 text-center"
-                                        />
-                                      </TableCell>
-                                      <TableCell className="p-2 text-center">=</TableCell>
-                                      <TableCell className="p-2 text-center font-medium">
-                                        {denom.total.toLocaleString('en-IN')}
-                                      </TableCell>
-                                    </TableRow>
-                                  ))}
-                                  {denominations.length === 0 && (
-                                    <TableRow>
-                                      <TableCell colSpan={5} className="text-center py-8 text-gray-500">
-                                        कोणतीही माहिती उपलब्ध नाही
-                                      </TableCell>
-                                    </TableRow>
-                                  )}
-                                </TableBody>
-                              </Table>
-                            </div>
-                          </div>
-
-                          <div className="flex justify-start items-center gap-4 mt-2 w-full">
-                            <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
-                              <Label text="Total Amount After Denomination" className="font-semibold" />
-                              <span>:</span>
-                            </div>
-                            <span className="text-md font-medium">
-                              {totalDenominationAmount.toLocaleString('en-IN')}
-                            </span>
-                          </div>
-
-                           <div className="flex flex-wrap justify-center gap-4">
-                            <Button
-                              type="button"
-                              className="bg-blue-900"
-                              onClick={() => handleSave(values, resetForm)}
-                              disabled={loading}
-                            >
-                              {loading ? "सेव्ह करत आहे..." : "Save"}
-                            </Button>
-                          </div>
-                        </>
-                        ): (
-                          <div className="text-center py-8 text-gray-500">
-                            कोणतीही माहिती उपलब्ध नाही
-                          </div>
-                        )}
+                          )}
                         </>
                       )}
                     </>
@@ -1413,7 +1518,10 @@ const FrmCashDeposit = () => {
                         <TableRow className="bg-blue-900">
                           <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap w-12">
                             <Checkbox
-                              checked={tapshilReceipts.length > 0 && selectedTapshil.size === tapshilReceipts.length}
+                              checked={
+                                tapshilReceipts.length > 0 &&
+                                selectedTapshil.size === tapshilReceipts.length
+                              }
                               onCheckedChange={handleSelectAllTapshil}
                               className="border-white"
                             />
@@ -1441,23 +1549,34 @@ const FrmCashDeposit = () => {
                             <TableCell className="p-2 text-center">
                               <Checkbox
                                 checked={selectedTapshil.has(index)}
-                                onCheckedChange={() => handleTapshilSelect(index)}
+                                onCheckedChange={() =>
+                                  handleTapshilSelect(index)
+                                }
                               />
                             </TableCell>
-                            <TableCell className="p-2 text-center">{receipt.RECNO}</TableCell>
-                            <TableCell className="p-2 text-center">{receipt.CHALLANO}</TableCell>
+                            <TableCell className="p-2 text-center">
+                              {receipt.RECNO}
+                            </TableCell>
+                            <TableCell className="p-2 text-center">
+                              {receipt.CHALLANO}
+                            </TableCell>
                             <TableCell className="p-2 text-center">
                               {formatDateForDisplay(receipt.RECDATE)}
                             </TableCell>
-                            <TableCell className="p-2 text-center">{receipt.RECMODNAME}</TableCell>
+                            <TableCell className="p-2 text-center">
+                              {receipt.RECMODNAME}
+                            </TableCell>
                             <TableCell className="p-2 text-right">
-                              {receipt.AMOUNT?.toLocaleString('en-IN')}
+                              {receipt.AMOUNT?.toLocaleString("en-IN")}
                             </TableCell>
                           </TableRow>
                         ))}
                         {tapshilReceipts.length === 0 && (
                           <TableRow>
-                            <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                            <TableCell
+                              colSpan={6}
+                              className="text-center py-8 text-gray-500"
+                            >
                               कोणतीही माहिती उपलब्ध नाही
                             </TableCell>
                           </TableRow>
@@ -1467,10 +1586,11 @@ const FrmCashDeposit = () => {
                   </div>
 
                   <div className="sticky bottom-0 bg-white pt-4 flex justify-center gap-4 border-t">
-                    <Button onClick={() => handleTapshilOk(values)}>
-                      Ok
-                    </Button>
-                    <Button variant="destructive" onClick={() => setIsTapshilModalOpen(false)}>
+                    <Button onClick={() => handleTapshilOk(values)}>Ok</Button>
+                    <Button
+                      variant="destructive"
+                      onClick={() => setIsTapshilModalOpen(false)}
+                    >
                       Close
                     </Button>
                   </div>
@@ -1507,7 +1627,11 @@ const FrmCashDeposit = () => {
                         <TableRow className="bg-blue-900">
                           <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap w-12">
                             <Checkbox
-                              checked={lekhashirshDetails.length > 0 && selectedLekhashirsh.size === lekhashirshDetails.length}
+                              checked={
+                                lekhashirshDetails.length > 0 &&
+                                selectedLekhashirsh.size ===
+                                  lekhashirshDetails.length
+                              }
                               onCheckedChange={handleSelectAllLekhashirsh}
                               className="border-white"
                             />
@@ -1541,25 +1665,40 @@ const FrmCashDeposit = () => {
                             <TableCell className="p-2 text-center">
                               <Checkbox
                                 checked={selectedLekhashirsh.has(index)}
-                                onCheckedChange={() => handleLekhashirshSelect(index)}
+                                onCheckedChange={() =>
+                                  handleLekhashirshSelect(index)
+                                }
                               />
                             </TableCell>
-                            <TableCell className="p-2 text-center">{detail.ACCNO}</TableCell>
-                            <TableCell className="p-2 text-left">{detail.GLNAME}</TableCell>
-                            <TableCell className="p-2 text-left">{detail.ACCOUNTNAME}</TableCell>
-                            <TableCell className="p-2 text-center">{detail.CHALLANO}</TableCell>
+                            <TableCell className="p-2 text-center">
+                              {detail.ACCNO}
+                            </TableCell>
+                            <TableCell className="p-2 text-left">
+                              {detail.GLNAME}
+                            </TableCell>
+                            <TableCell className="p-2 text-left">
+                              {detail.ACCOUNTNAME}
+                            </TableCell>
+                            <TableCell className="p-2 text-center">
+                              {detail.CHALLANO}
+                            </TableCell>
                             <TableCell className="p-2 text-center">
                               {formatDateForDisplay(detail.RECDATE)}
                             </TableCell>
-                            <TableCell className="p-2 text-center">{detail.RECMODNAME}</TableCell>
+                            <TableCell className="p-2 text-center">
+                              {detail.RECMODNAME}
+                            </TableCell>
                             <TableCell className="p-2 text-right">
-                              {detail.AMOUNT?.toLocaleString('en-IN')}
+                              {detail.AMOUNT?.toLocaleString("en-IN")}
                             </TableCell>
                           </TableRow>
                         ))}
                         {lekhashirshDetails.length === 0 && (
                           <TableRow>
-                            <TableCell colSpan={8} className="text-center py-8 text-gray-500">
+                            <TableCell
+                              colSpan={8}
+                              className="text-center py-8 text-gray-500"
+                            >
                               कोणतीही माहिती उपलब्ध नाही
                             </TableCell>
                           </TableRow>
@@ -1572,7 +1711,10 @@ const FrmCashDeposit = () => {
                     <Button onClick={() => handleLekhashirshOk(values)}>
                       Ok
                     </Button>
-                    <Button variant="destructive" onClick={() => setIsLekhashirshModalOpen(false)}>
+                    <Button
+                      variant="destructive"
+                      onClick={() => setIsLekhashirshModalOpen(false)}
+                    >
                       Close
                     </Button>
                   </div>
