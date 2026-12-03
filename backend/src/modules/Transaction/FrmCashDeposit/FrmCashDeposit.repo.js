@@ -61,12 +61,24 @@ async function getZonesByDepartment(deptId, ulbId) {
       params.ulbId = ulbId;
       break;
 
+    case "5":
+      if (!ulbId) {
+        throw new Error("UlbId ID is required for department 9");
+      }
+      sql = `
+       SELECT zoneename AS name, zoneid AS id
+     FROM view_zone 
+     WHERE corpid =  :ulbId  
+      `;
+      params.ulbId = ulbId;
+      break;
+
     default:
       return [];
   }
 
   const result = await executeQuery(sql, params);
-  
+
   if (!result.success) {
     throw new Error(result.error);
   }
@@ -140,7 +152,7 @@ async function getCashDepositTransactions(params) {
            ORDER BY DEPARTMENT, glcode, accno`;
 
   const result = await executeQuery(sql, queryParams);
-  
+
   if (!result.success) {
     throw new Error(result.error);
   }
@@ -158,7 +170,7 @@ async function getCashDenominations() {
   `;
 
   const result = await executeQuery(sql);
-  
+
   if (!result.success) {
     throw new Error(result.error);
   }
@@ -208,7 +220,7 @@ async function getTapshilReceipts(params) {
            ORDER BY Recdate DESC, recno`;
 
   const result = await executeQuery(sql, queryParams);
-  
+
   if (!result.success) {
     throw new Error(result.error);
   }
@@ -260,7 +272,7 @@ async function getLekhashirshDetails(params) {
            ORDER BY glcode, accno`;
 
   const result = await executeQuery(sql, queryParams);
-  
+
   if (!result.success) {
     throw new Error(result.error);
   }

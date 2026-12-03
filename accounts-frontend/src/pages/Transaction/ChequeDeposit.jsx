@@ -293,7 +293,7 @@ const ChequeDeposit = () => {
             if (!searchText?.trim() || !ulbId) {
                 return;
             }
-            setLoadingAccount(true); 
+            setLoadingAccount(true);
             const res = await axios.post(
                 `${BASE_URL}/api/RptGLAccStatement/searchAccountHead`,
                 { ulbId, functionCode, prefix: searchText },
@@ -1030,7 +1030,7 @@ const ChequeDeposit = () => {
 
                                                 <FieldRow label="लेखाशीर्ष">
                                                     <AsyncSearchableSelect
-                                                    disabled={!values.glcode}
+                                                        disabled={!values.glcode}
                                                         options={accountOptions}
                                                         value={values.accno}
                                                         // onSearch={searchAccountHead(values.glcode)}

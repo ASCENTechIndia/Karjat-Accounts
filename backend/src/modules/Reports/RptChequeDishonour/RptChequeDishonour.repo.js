@@ -60,12 +60,24 @@ async function getZonesByDepartment(deptId, ulbId) {
       params.ulbId = ulbId;
       break;
 
+    case "5":
+      if (!ulbId) {
+        throw new Error("UlbId ID is required for department 9");
+      }
+      sql = `
+       SELECT zoneename AS name, zoneid AS id
+     FROM view_zone 
+     WHERE corpid =  :ulbId  
+      `;
+      params.ulbId = ulbId;
+      break;
+
     default:
       return [];
   }
 
   const result = await executeQuery(sql, params);
-  
+
   if (!result.success) {
     throw new Error(result.error);
   }
@@ -86,7 +98,7 @@ async function getCollectionCentersByZone(zoneId) {
   `;
 
   const prabhagResult = await executeQuery(getPrabhagIdSql, { zoneId });
-  
+
   if (!prabhagResult.success) {
     throw new Error(prabhagResult.error);
   }
@@ -106,7 +118,7 @@ async function getCollectionCentersByZone(zoneId) {
   `;
 
   const collCenterResult = await executeQuery(getCollCentersSql, { prabhagId });
-  
+
   if (!collCenterResult.success) {
     throw new Error(collCenterResult.error);
   }
@@ -234,7 +246,7 @@ async function getChequeReturnList(deptId, ulbId, zoneId, collCenterId, fromDate
   }
 
   const result = await executeQuery(sql, params);
-  
+
   if (!result.success) {
     throw new Error(result.error);
   }
