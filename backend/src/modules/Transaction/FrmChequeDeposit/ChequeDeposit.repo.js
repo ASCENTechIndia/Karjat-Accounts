@@ -11,7 +11,7 @@ async function getBankDepositSummary(filters) {
         AND RMODE IN ('189', '253', '191', '2', '4', '207')
         
     `;
-    //AND RMODE IN ('189', '253', '191') removed from above query
+  //AND RMODE IN ('189', '253', '191') removed from above query
 
   const binds = {
     fromDate: filters.fromDate,
@@ -57,7 +57,7 @@ async function getBankDepositDetails(filters) {
         AND RMODE IN ('189', '253', '191', '2', '4', '207')
         
     `;
-    //AND RMODE IN ('189', '253', '191', '2', '4') removed form above query
+  //AND RMODE IN ('189', '253', '191', '2', '4') removed form above query
 
   const binds = {
     fromDate: filters.fromDate,
@@ -65,19 +65,18 @@ async function getBankDepositDetails(filters) {
     ulbId: filters.ulbId,
   };
 
-  if (filters.bankNames) {
+  if (filters.bankNames && filters.bankNames.length > 0) {
+    const bankNames = Array.isArray(filters.bankNames)
+      ? filters.bankNames
+      : [filters.bankNames];
 
-    if (!Array.isArray(filters.bankNames)) {
-      filters.bankNames = [filters.bankNames];
-    }
-
-    const bankPlaceholders = filters.bankNames
+    const bankPlaceholders = bankNames
       .map((_, index) => `:bank${index}`)
-      .join(",");
+      .join(", ");
 
     conditions += ` AND bankname IN (${bankPlaceholders})`;
 
-    filters.bankNames.forEach((bank, index) => {
+    bankNames.forEach((bank, index) => {
       binds[`bank${index}`] = bank;
     });
   }
