@@ -1,3 +1,4 @@
+//ONLY FOR DEVELOPMENT
 import { useState } from "react";
 import axios from "axios";
 import { Formik, Form } from "formik";
@@ -531,7 +532,7 @@ export default Login;
 // export default Login;
 
 
-//SILENT SUBMIT LOGIN
+//SILENT SUBMIT LOGIN (not to use)
 // import { useState, useEffect } from "react";
 // import axios from "axios";
 // import { Formik, Form } from "formik";

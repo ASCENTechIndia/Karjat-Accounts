@@ -247,7 +247,7 @@ const FrmCashDeposit = () => {
         setTransactionData([]);
         if (res.data.message !== "No transactions found") {
           Swal.fire({
-            text: res.data.message || "कोणतीही माहिती उपलब्ध नाही",
+            text: res.data.message,
             confirmButtonColor: "#1e3a8a",
           });
         }
@@ -289,7 +289,7 @@ const FrmCashDeposit = () => {
       } else {
         setTapshilReceipts([]);
         Swal.fire({
-          text: res.data.message || "कोणतीही माहिती उपलब्ध नाही",
+          text: res.data.message,
           confirmButtonColor: "#1e3a8a",
         });
       }
@@ -329,7 +329,7 @@ const FrmCashDeposit = () => {
       } else {
         setLekhashirshDetails([]);
         Swal.fire({
-          text: res.data.message || "कोणतीही माहिती उपलब्ध नाही",
+          text: res.data.message,
           confirmButtonColor: "#1e3a8a",
         });
       }

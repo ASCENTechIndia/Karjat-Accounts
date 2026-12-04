@@ -24,7 +24,7 @@ const getBankDepositSummary = async (params) => {
           accountname,
           glcodeg,
           accnog
-      FROM vw_bankdeposit
+      FROM vw_bankdeposit --vw_bankdeposit_krj (this view is use for karjat)
       WHERE TRUNC(Recdate)
             BETWEEN TO_DATE(:fromDate,'DD-MON-YYYY')
             AND TO_DATE(:toDate,'DD-MON-YYYY')
@@ -88,7 +88,7 @@ const getBankDepositDetails = async (params) => {
           bankname,
           SUM(amount) AS amount,
           department||' Bill Collection Receipt Number '||recno||',Receipt Date '||TRUNC(Recdate)||', Received from '||APPLICANTNAME||' '|| case when deptid=7 then 'Property No.' when deptid=24 then 'Connection No.' else 'No. is' end ||'--'||propno AS Remark
-      FROM vw_bankdeposit
+      FROM vw_bankdeposit --vw_bankdeposit_krj (this view will use for karjat)
       INNER JOIN prop.vw_recmodeconfig
           ON recmodeid = rmode
          AND ulbid = ulb

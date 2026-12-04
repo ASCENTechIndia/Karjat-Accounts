@@ -8,14 +8,18 @@ async function getZonesByDepartment(deptId, ulbId) {
 
   switch (deptId) {
     case "7":
+       if (!ulbId) {
+        throw new Error("UlbId ID is required for department 7");
+      }
       sql = `
         SELECT 
           var_prabhag_name AS name, 
           num_prabhag_newid AS id
-        FROM aoms_prabhag_mas 
-        WHERE num_prabhag_id <> '99' 
+        FROM aoms_prabhagall_mas 
+        WHERE num_prabhag_id <> '99' and  num_prabhag_ulbid=:ulbId
         ORDER BY var_prabhag_prabhagcode
       `;
+      params.ulbId = Number(ulbId);
       break;
 
     case "21":
