@@ -286,9 +286,19 @@ const FrmNamuna56PDFHelper = async ({
 
     // ---------- Receipt rows (left pane) from details ----------
     let totalReceiptAmount = 0;
+    let totalChequeAmount = 0;
+    let totalCashAmount = 0;
     const receiptRows = (detailsData || []).map((row, idx) => {
       const amount = Number(row.AMOUNT || 0);
       totalReceiptAmount += amount;
+
+      if(row.RECMODNAME === "Cash" || row.RMODE === "Cash"){
+        totalCashAmount += amount;
+      }
+      else if(row.RECMODNAME === "Cheque" || row.RMODE === "Cheque"){
+        totalChequeAmount += amount;
+      }
+
       return {
         srNo: idx + 1,
         receiptNo: row.RECNO || row.CHALLANO || "",
@@ -315,6 +325,8 @@ const FrmNamuna56PDFHelper = async ({
 
       // Meta
       cashAmount: numberToWords(totalReceiptAmount) + " रुपये",
+      totalCashAmount: formatNumber(totalCashAmount),
+      totalChequeAmount: formatNumber(totalChequeAmount),
       serialNo: filters.serialNo || "-",
       dateRangeText: `${formatDate(filters.fromDate)} ते ${formatDate(filters.toDate)}`,
       collectorName: filters.collectorName || "",

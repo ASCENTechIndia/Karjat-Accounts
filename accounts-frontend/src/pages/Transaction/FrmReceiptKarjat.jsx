@@ -1460,7 +1460,7 @@ const FrmReceiptKarjat = () => {
                                   .replace(/[^A-Z0-9]/g, "");
                                 setFieldValue("instrumentNumber", val);
                               }}
-                              maxLength={6}
+                              maxLength={22}
                               className="w-full h-9"
                             />
                           </div>
