@@ -62,7 +62,8 @@ const FrmCashDeposit = () => {
   const [ledger, setLedger] = useState("");
   const [glCodes, setGlCodes] = useState([]);
   const [ledgerOptions, setLedgerOptions] = useState([]);
-  const [tableLoading, setTableLoading] = useState(false);
+  const [transactionsLoading, setTransactionsLoading] = useState(false);
+  const [denominationsLoading, setDenominationsLoading] = useState(false);
 
   const [formValues, setFormValues] = useState({
     vibhag: "-1",
@@ -178,7 +179,7 @@ const FrmCashDeposit = () => {
 
   const fetchDenominations = async () => {
     try {
-      setTableLoading(true);
+      setDenominationsLoading(true);
 
       const res = await axios.post(
         `${BASE_URL}/api/FrmCashDeposit/denominations`,
@@ -207,7 +208,7 @@ const FrmCashDeposit = () => {
     } catch (err) {
       console.error("Error fetching denominations:", err);
     } finally {
-      setTableLoading(false);
+      setDenominationsLoading(false);
     }
   };
 
@@ -219,7 +220,7 @@ const FrmCashDeposit = () => {
   ) => {
     try {
       setLoading(true);
-      setTableLoading(true);
+      setTransactionsLoading(true);
 
       const payload = {
         ulbId: Number(ulbId),
@@ -259,7 +260,7 @@ const FrmCashDeposit = () => {
         confirmButtonColor: "#1e3a8a",
       });
     } finally {
-      setTableLoading(false);
+      setTransactionsLoading(false);
       setLoading(false);
     }
   };
@@ -344,10 +345,18 @@ const FrmCashDeposit = () => {
     }
   };
 
+  const resetDenominationCounts = () => {
+    setDenominations((prev) =>
+      prev.map((d) => ({ ...d, count: 0, total: 0 })),
+    );
+    setTotalDenominationAmount(0);
+  };
+
   const handleSelectAllTransactions = () => {
     if (selectedTransactions.size === transactionData.length) {
       setSelectedTransactions(new Set());
       setTotalAmount(0);
+      resetDenominationCounts();
     } else {
       const newSelected = new Set();
       let sum = 0;
@@ -357,6 +366,9 @@ const FrmCashDeposit = () => {
       });
       setSelectedTransactions(newSelected);
       setTotalAmount(sum);
+      if (newSelected.size > 0 && denominations.length === 0 && !denominationsLoading) {
+        fetchDenominations();
+      }
     }
   };
 
@@ -370,6 +382,11 @@ const FrmCashDeposit = () => {
       setTotalAmount((prev) => prev + transactionData[index].AMOUNT);
     }
     setSelectedTransactions(newSelected);
+    if (newSelected.size === 0) {
+      resetDenominationCounts();
+    } else if (denominations.length === 0 && !denominationsLoading) {
+      fetchDenominations();
+    }
   };
 
   const handleDenominationCountChange = (index, value) => {
@@ -493,12 +510,13 @@ const FrmCashDeposit = () => {
       setSelectedRecNos([]);
       setSelectedAccNos([]);
       setSelectedChallanNos([]);
+      setDenominations([]);
+      setTotalDenominationAmount(0);
 
       setShowTables(true);
 
       await Promise.all([
         fetchTransactions(values),
-        fetchDenominations(),
         fetchGLCodes(),
       ]);
     } catch (err) {
@@ -1211,521 +1229,538 @@ const FrmCashDeposit = () => {
 
                   {showTables && (
                     <>
-                      {tableLoading ? (
-                        <div className="flex justify-center items-center py-8">
-                          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-900"></div>
-                          <span className="ml-2">लोड करत आहे...</span>
-                        </div>
-                      ) : (
-                        <>
-                          {transactionData.length > 0 ? (
-                            <>
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                                  <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
-                                    <Label text="Deposit Date" />
-                                    <span>:</span>
+                      {
+                        transactionsLoading ? (
+                          <div className="flex justify-center items-center py-8" >
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-900"></div>
+                            <span className="ml-2">लोड करत आहे...</span>
+                          </div>
+                        ) : (
+                          <>
+                            {transactionData.length > 0 ? (
+                              <>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                                    <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
+                                      <Label text="Deposit Date" />
+                                      <span>:</span>
+                                    </div>
+                                    <DatePicker
+                                      value={depositDate}
+                                      onChange={(d) => setDepositDate(d)}
+                                      className="w-full h-9"
+                                    />
                                   </div>
-                                  <DatePicker
-                                    value={depositDate}
-                                    onChange={(d) => setDepositDate(d)}
-                                    className="w-full h-9"
-                                  />
+
+                                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                                    <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+                                      <Label text="विभाग संकेतांक." />
+                                      <span>:</span>
+                                    </div>
+                                    <SearchableSelect
+                                      options={glCodes}
+                                      value={deptCode}
+                                      onChange={(option) => {
+                                        console.log(
+                                          "DeptCode onChange - selected option:",
+                                          option,
+                                        );
+                                        const val = option?.value || "";
+                                        setDeptCode(val);
+                                        setLedger("");
+                                        setLedgerOptions([]);
+                                        if (val) {
+                                          fetchLedger(val);
+                                        }
+                                      }}
+                                      placeholder="विभाग संकेतांक निवडा"
+                                      className="w-full h-9"
+                                    />
+                                  </div>
+
+                                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                                    <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
+                                      <Label text="लेखाशीर्ष" />
+                                      <span>:</span>
+                                    </div>
+                                    <SearchableSelect
+                                      options={ledgerOptions}
+                                      value={ledger}
+                                      onChange={(option) => {
+                                        console.log(
+                                          "Ledger onChange - selected option:",
+                                          option,
+                                        );
+                                        setLedger(option?.value || "");
+                                      }}
+                                      placeholder="लेखाशीर्ष निवडा"
+                                      disabled={!deptCode}
+                                      className="w-full h-9"
+                                    />
+                                  </div>
                                 </div>
 
-                                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                                  <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
-                                    <Label text="विभाग संकेतांक." />
-                                    <span>:</span>
-                                  </div>
-                                  <SearchableSelect
-                                    options={glCodes}
-                                    value={deptCode}
-                                    onChange={(option) => {
-                                      console.log(
-                                        "DeptCode onChange - selected option:",
-                                        option,
-                                      );
-                                      const val = option?.value || "";
-                                      setDeptCode(val);
-                                      setLedger("");
-                                      setLedgerOptions([]);
-                                      if (val) {
-                                        fetchLedger(val);
-                                      }
-                                    }}
-                                    placeholder="विभाग संकेतांक निवडा"
-                                    className="w-full h-9"
-                                  />
-                                </div>
-
-                                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                                  <div className="sm:w-36 shrink-0 flex justify-start sm:justify-between items-center">
-                                    <Label text="लेखाशीर्ष" />
-                                    <span>:</span>
-                                  </div>
-                                  <SearchableSelect
-                                    options={ledgerOptions}
-                                    value={ledger}
-                                    onChange={(option) => {
-                                      console.log(
-                                        "Ledger onChange - selected option:",
-                                        option,
-                                      );
-                                      setLedger(option?.value || "");
-                                    }}
-                                    placeholder="लेखाशीर्ष निवडा"
-                                    disabled={!deptCode}
-                                    className="w-full h-9"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="border rounded-lg overflow-hidden mt-4">
-                                <div className="overflow-x-auto">
-                                  <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
-                                    <TableHeader>
-                                      <TableRow className="bg-blue-900">
-                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap w-12">
-                                          <Checkbox
-                                            checked={
-                                              transactionData.length > 0 &&
-                                              selectedTransactions.size ===
-                                                transactionData.length
-                                            }
-                                            onCheckedChange={
-                                              handleSelectAllTransactions
-                                            }
-                                            className="border-white data-[state=checked]:bg-white data-[state=checked]:text-blue-900"
-                                          />
-                                        </TableHead>
-                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                          Department
-                                        </TableHead>
-                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                          Account Code
-                                        </TableHead>
-                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                          Account Head
-                                        </TableHead>
-                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                          Amount
-                                        </TableHead>
-                                      </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                      {transactionData.map((row, index) => (
-                                        <TableRow
-                                          key={index}
-                                          className="hover:bg-gray-50"
-                                        >
-                                          <TableCell className="p-2 text-center">
+                                <div className="border rounded-lg overflow-hidden mt-4">
+                                  <div className="overflow-x-auto">
+                                    <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
+                                      <TableHeader>
+                                        <TableRow className="bg-blue-900">
+                                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap w-12">
                                             <Checkbox
-                                              checked={selectedTransactions.has(
-                                                index,
-                                              )}
-                                              onCheckedChange={() =>
-                                                handleTransactionSelect(index)
+                                              checked={
+                                                transactionData.length > 0 &&
+                                                selectedTransactions.size ===
+                                                transactionData.length
                                               }
-                                              // className="border border-black"
+                                              onCheckedChange={
+                                                handleSelectAllTransactions
+                                              }
+                                              className="border-white data-[state=checked]:bg-white data-[state=checked]:text-blue-900"
                                             />
-                                          </TableCell>
-                                          <TableCell className="p-2 text-center">
-                                            {row.DEPARTMENT}
-                                          </TableCell>
-                                          <TableCell className="p-2 text-center">
-                                            {row.ACCNO}
-                                          </TableCell>
-                                          <TableCell className="p-2 text-center">
-                                            {row.ACCOUNTNAME}
-                                          </TableCell>
-                                          <TableCell className="p-2 text-center font-medium">
-                                            {row.AMOUNT?.toLocaleString(
-                                              "en-IN",
-                                            )}
-                                          </TableCell>
+                                          </TableHead>
+                                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                            Department
+                                          </TableHead>
+                                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                            Account Code
+                                          </TableHead>
+                                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                            Account Head
+                                          </TableHead>
+                                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                            Amount
+                                          </TableHead>
                                         </TableRow>
-                                      ))}
-                                      {transactionData.length === 0 && (
-                                        <TableRow>
-                                          <TableCell
-                                            colSpan={5}
-                                            className="text-center py-8 text-gray-500"
+                                      </TableHeader>
+                                      <TableBody>
+                                        {transactionData.map((row, index) => (
+                                          <TableRow
+                                            key={index}
+                                            className="hover:bg-gray-50"
                                           >
-                                            कोणतीही माहिती उपलब्ध नाही
-                                          </TableCell>
-                                        </TableRow>
-                                      )}
-                                    </TableBody>
-                                  </Table>
-                                </div>
-                              </div>
-
-                              <div className="flex justify-start items-center gap-4">
-                                <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
-                                  <Label
-                                    text="Total Amount"
-                                    className="font-semibold"
-                                  />
-                                  <span>:</span>
-                                </div>
-                                <Input
-                                  type="text"
-                                  value={totalAmount.toLocaleString("en-IN")}
-                                  className="w-48 h-9 text-right font-bold bg-gray-100"
-                                  readOnly
-                                  disabled
-                                />
-                              </div>
-
-                              <div className="border rounded-lg overflow-hidden mt-6">
-                                <div className="overflow-x-auto">
-                                  <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
-                                    <TableHeader>
-                                      <TableRow className="bg-blue-900">
-                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                          Denomination
-                                        </TableHead>
-                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                          x
-                                        </TableHead>
-                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                          Count
-                                        </TableHead>
-                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                          =
-                                        </TableHead>
-                                        <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                                          Total
-                                        </TableHead>
-                                      </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                      {denominations.map((denom, index) => (
-                                        <TableRow
-                                          key={denom.ID}
-                                          className="hover:bg-gray-50"
-                                        >
-                                          <TableCell className="p-2 text-center font-medium">
-                                            {denom.NAME}
-                                          </TableCell>
-                                          <TableCell className="p-2 text-center">
-                                            ×
-                                          </TableCell>
-                                          <TableCell className="p-2 flex items-center justify-center">
-                                            <Input
-                                              type="number"
-                                              value={denom.count || ""}
-                                              onChange={(e) =>
-                                                handleDenominationCountChange(
+                                            <TableCell className="p-2 text-center">
+                                              <Checkbox
+                                                checked={selectedTransactions.has(
                                                   index,
-                                                  e.target.value,
-                                                )
-                                              }
-                                              className="w-[50%] h-9 text-center"
-                                            />
-                                          </TableCell>
-                                          <TableCell className="p-2 text-center">
-                                            =
-                                          </TableCell>
-                                          <TableCell className="p-2 text-center font-medium">
-                                            {denom.total.toLocaleString(
-                                              "en-IN",
-                                            )}
-                                          </TableCell>
-                                        </TableRow>
-                                      ))}
-                                      {denominations.length === 0 && (
-                                        <TableRow>
-                                          <TableCell
-                                            colSpan={5}
-                                            className="text-center py-8 text-gray-500"
-                                          >
-                                            कोणतीही माहिती उपलब्ध नाही
-                                          </TableCell>
-                                        </TableRow>
-                                      )}
-                                    </TableBody>
-                                  </Table>
+                                                )}
+                                                onCheckedChange={() =>
+                                                  handleTransactionSelect(index)
+                                                }
+                                              // className="border border-black"
+                                              />
+                                            </TableCell>
+                                            <TableCell className="p-2 text-center">
+                                              {row.DEPARTMENT}
+                                            </TableCell>
+                                            <TableCell className="p-2 text-center">
+                                              {row.ACCNO}
+                                            </TableCell>
+                                            <TableCell className="p-2 text-center">
+                                              {row.ACCOUNTNAME}
+                                            </TableCell>
+                                            <TableCell className="p-2 text-center font-medium">
+                                              {row.AMOUNT?.toLocaleString(
+                                                "en-IN",
+                                              )}
+                                            </TableCell>
+                                          </TableRow>
+                                        ))}
+                                        {!transactionsLoading && transactionData.length === 0 && (
+                                          <TableRow>
+                                            <TableCell
+                                              colSpan={5}
+                                              className="text-center py-8 text-gray-500"
+                                            >
+                                              कोणतीही माहिती उपलब्ध नाही
+                                            </TableCell>
+                                          </TableRow>
+                                        )}
+                                      </TableBody>
+                                    </Table>
+                                  </div>
                                 </div>
-                              </div>
 
-                              <div className="flex justify-start items-center gap-4 mt-2 w-full">
-                                <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
-                                  <Label
-                                    text="Total Amount After Denomination"
-                                    className="font-semibold"
+                                <div className="flex justify-start items-center gap-4">
+                                  <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
+                                    <Label
+                                      text="Total Amount"
+                                      className="font-semibold"
+                                    />
+                                    <span>:</span>
+                                  </div>
+                                  <Input
+                                    type="text"
+                                    value={totalAmount.toLocaleString("en-IN")}
+                                    className="w-48 h-9 text-right font-bold bg-gray-100"
+                                    readOnly
+                                    disabled
                                   />
-                                  <span>:</span>
                                 </div>
-                                <span className="text-md font-medium">
-                                  {totalDenominationAmount.toLocaleString(
-                                    "en-IN",
-                                  )}
-                                </span>
-                              </div>
 
-                              <div className="flex flex-wrap justify-center gap-4">
-                                <Button
-                                  type="button"
-                                  className="bg-blue-900"
-                                  onClick={() => handleSave(values, resetForm)}
-                                  disabled={loading}
-                                >
-                                  {loading ? "सेव्ह करत आहे..." : "Save"}
-                                </Button>
-                              </div>
-                            </>
-                          ) : (
-                            <div className="text-center py-8 text-gray-500">
-                              कोणतीही माहिती उपलब्ध नाही
-                            </div>
-                          )}
-                        </>
+                                                  {selectedTransactions.size > 0 && (
+                                                    denominationsLoading ? (
+                                                      <div className="flex justify-center items-center py-8 mt-6">
+                                                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-900"></div>
+                                                        <span className="ml-2">लोड करत आहे...</span>
+                                                      </div>
+                                                    ) : (
+                                                      <>
+                                                        <div className="border rounded-lg overflow-hidden mt-6">
+                                                          <div className="overflow-x-auto">
+                                                            <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
+                                                              <TableHeader>
+                                                                <TableRow className="bg-blue-900">
+                                                                  <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                                                    Denomination
+                                                                  </TableHead>
+                                                                  <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                                                    x
+                                                                  </TableHead>
+                                                                  <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                                                    Count
+                                                                  </TableHead>
+                                                                  <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                                                    =
+                                                                </TableHead>
+                                                                <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                                                  Total
+                                                                </TableHead>
+                                                              </TableRow>
+                                                                    </TableHeader>
+                                                                    <TableBody>
+                                                                      {denominations.map((denom, index) => (
+                                                                        <TableRow
+                                                                          key={denom.ID}
+                                                                          className="hover:bg-gray-50"
+                                                                        >
+                                                                          <TableCell className="p-2 text-center font-medium">
+                                                                            {denom.NAME}
+                                                                          </TableCell>
+                                                                          <TableCell className="p-2 text-center">
+                                                                            ×
+                                                                          </TableCell>
+                                                                          <TableCell className="p-2 flex items-center justify-center">
+                                                                            <Input
+                                                                              type="number"
+                                                                              value={denom.count || ""}
+                                                                              onChange={(e) =>
+                                                                                handleDenominationCountChange(
+                                                                                  index,
+                                                                                  e.target.value,
+                                                                                )
+                                                                              }
+                                                                              className="w-[50%] h-9 text-center"
+                                                                            />
+                                                                          </TableCell>
+                                                                          <TableCell className="p-2 text-center">
+                                                                            =
+                                                                          </TableCell>
+                                                                          <TableCell className="p-2 text-center font-medium">
+                                                                            {denom.total.toLocaleString(
+                                                                              "en-IN",
+                                                                            )}
+                                                                          </TableCell>
+                                                                        </TableRow>
+                                                                ))}
+                                                              {!denominationsLoading &&
+                                                                denominations.length === 0 && (
+                                                                  <TableRow>
+                                                                    <TableCell
+                                                                      colSpan={5}
+                                                                      className="text-center py-8 text-gray-500"
+                                                                    >
+                                                                      कोणतीही माहिती उपलब्ध नाही
+                                                                    </TableCell>
+                                                                  </TableRow>
+                                                                )}
+                                                            </TableBody>
+                                                          </Table>
+                                                        </div>
+                                                      </div>
+
+                                                    <div className="flex justify-start items-center gap-4 mt-2 w-full">
+                                                      <div className="sm:w-28 shrink-0 flex justify-start sm:justify-between items-center">
+                                                        <Label
+                                                          text="Total Amount After Denomination"
+                                                          className="font-semibold"
+                                                        />
+                                                        <span>:</span>
+                                                      </div>
+                                                      <span className="text-md font-medium">
+                                                        {totalDenominationAmount.toLocaleString(
+                                                          "en-IN",
+                                                        )}
+                                                      </span>
+                                                    </div>
+                                              </>
+                                            )
+                                            )}
+
+                                            <div className="flex flex-wrap justify-center gap-4">
+                                              <Button
+                                                type="button"
+                                                className="bg-blue-900"
+                                                onClick={() => handleSave(values, resetForm)}
+                                                disabled={loading || denominationsLoading}
+                                              >
+                                                {loading ? "सेव्ह करत आहे..." : "Save"}
+                                              </Button>
+                                            </div>
+                                          </>
+                                          ) : (
+                                          <div className="text-center py-8 text-gray-500">
+                                            कोणतीही माहिती उपलब्ध नाही
+                                          </div>
+                    )}
+                                        </>
                       )}
-                    </>
+                                      </>
                   )}
-                </CardContent>
-              </Card>
-            </motion.div>
+                                    </CardContent>
+                                  </Card>
+                              </motion.div>
 
-            {isTapshilModalOpen && (
-              <div
-                className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-                onClick={() => setIsTapshilModalOpen(false)}
-              >
-                <motion.div
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="bg-white p-4 sm:p-6 rounded-lg w-[95%] sm:w-4/5 max-h-[90vh] shadow-lg flex flex-col"
-                >
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-center text-lg font-semibold flex-1">
-                      पावती तपशील
-                    </h2>
-                    <button
-                      onClick={() => setIsTapshilModalOpen(false)}
-                      className="text-gray-500 hover:text-gray-700 text-xl"
-                    >
-                      ✕
-                    </button>
-                  </div>
+                            {
+                              isTapshilModalOpen && (
+                                <div
+                                  className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+                                  onClick={() => setIsTapshilModalOpen(false)}
+                                >
+                                  <motion.div
+                                    initial={{ scale: 0.9, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="bg-white p-4 sm:p-6 rounded-lg w-[95%] sm:w-4/5 max-h-[90vh] shadow-lg flex flex-col"
+                                  >
+                                    <div className="flex justify-between items-center mb-4">
+                                      <h2 className="text-center text-lg font-semibold flex-1">
+                                        पावती तपशील
+                                      </h2>
+                                      <button
+                                        onClick={() => setIsTapshilModalOpen(false)}
+                                        className="text-gray-500 hover:text-gray-700 text-xl"
+                                      >
+                                        ✕
+                                      </button>
+                                    </div>
 
-                  <div className="overflow-x-auto flex-1 overflow-y-auto">
-                    <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
-                      <TableHeader>
-                        <TableRow className="bg-blue-900">
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap w-12">
-                            <Checkbox
-                              checked={
-                                tapshilReceipts.length > 0 &&
-                                selectedTapshil.size === tapshilReceipts.length
-                              }
-                              onCheckedChange={handleSelectAllTapshil}
-                              className="border-white"
-                            />
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Receipt no
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Challan no
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Date
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Paymode
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Amount
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {tapshilReceipts.map((receipt, index) => (
-                          <TableRow key={index} className="hover:bg-gray-50">
-                            <TableCell className="p-2 text-center">
-                              <Checkbox
-                                checked={selectedTapshil.has(index)}
-                                onCheckedChange={() =>
-                                  handleTapshilSelect(index)
-                                }
-                              />
-                            </TableCell>
-                            <TableCell className="p-2 text-center">
-                              {receipt.RECNO}
-                            </TableCell>
-                            <TableCell className="p-2 text-center">
-                              {receipt.CHALLANO}
-                            </TableCell>
-                            <TableCell className="p-2 text-center">
-                              {formatDateForDisplay(receipt.RECDATE)}
-                            </TableCell>
-                            <TableCell className="p-2 text-center">
-                              {receipt.RECMODNAME}
-                            </TableCell>
-                            <TableCell className="p-2 text-right">
-                              {receipt.AMOUNT?.toLocaleString("en-IN")}
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                        {tapshilReceipts.length === 0 && (
-                          <TableRow>
-                            <TableCell
-                              colSpan={6}
-                              className="text-center py-8 text-gray-500"
-                            >
-                              कोणतीही माहिती उपलब्ध नाही
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </TableBody>
-                    </Table>
-                  </div>
+                                    <div className="overflow-x-auto flex-1 overflow-y-auto">
+                                      <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
+                                        <TableHeader>
+                                          <TableRow className="bg-blue-900">
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap w-12">
+                                              <Checkbox
+                                                checked={
+                                                  tapshilReceipts.length > 0 &&
+                                                  selectedTapshil.size === tapshilReceipts.length
+                                                }
+                                                onCheckedChange={handleSelectAllTapshil}
+                                                className="border-white"
+                                              />
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Receipt no
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Challan no
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Date
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Paymode
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Amount
+                                            </TableHead>
+                                          </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                          {tapshilReceipts.map((receipt, index) => (
+                                            <TableRow key={index} className="hover:bg-gray-50">
+                                              <TableCell className="p-2 text-center">
+                                                <Checkbox
+                                                  checked={selectedTapshil.has(index)}
+                                                  onCheckedChange={() =>
+                                                    handleTapshilSelect(index)
+                                                  }
+                                                />
+                                              </TableCell>
+                                              <TableCell className="p-2 text-center">
+                                                {receipt.RECNO}
+                                              </TableCell>
+                                              <TableCell className="p-2 text-center">
+                                                {receipt.CHALLANO}
+                                              </TableCell>
+                                              <TableCell className="p-2 text-center">
+                                                {formatDateForDisplay(receipt.RECDATE)}
+                                              </TableCell>
+                                              <TableCell className="p-2 text-center">
+                                                {receipt.RECMODNAME}
+                                              </TableCell>
+                                              <TableCell className="p-2 text-right">
+                                                {receipt.AMOUNT?.toLocaleString("en-IN")}
+                                              </TableCell>
+                                            </TableRow>
+                                          ))}
+                                          {tapshilReceipts.length === 0 && (
+                                            <TableRow>
+                                              <TableCell
+                                                colSpan={6}
+                                                className="text-center py-8 text-gray-500"
+                                              >
+                                                कोणतीही माहिती उपलब्ध नाही
+                                              </TableCell>
+                                            </TableRow>
+                                          )}
+                                        </TableBody>
+                                      </Table>
+                                    </div>
 
-                  <div className="sticky bottom-0 bg-white pt-4 flex justify-center gap-4 border-t">
-                    <Button onClick={() => handleTapshilOk(values)}>Ok</Button>
-                    <Button
-                      variant="destructive"
-                      onClick={() => setIsTapshilModalOpen(false)}
-                    >
-                      Close
-                    </Button>
-                  </div>
-                </motion.div>
-              </div>
-            )}
+                                    <div className="sticky bottom-0 bg-white pt-4 flex justify-center gap-4 border-t">
+                                      <Button onClick={() => handleTapshilOk(values)}>Ok</Button>
+                                      <Button
+                                        variant="destructive"
+                                        onClick={() => setIsTapshilModalOpen(false)}
+                                      >
+                                        Close
+                                      </Button>
+                                    </div>
+                                  </motion.div>
+                                </div>
+                              )
+                            }
 
-            {isLekhashirshModalOpen && (
-              <div
-                className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-                onClick={() => setIsLekhashirshModalOpen(false)}
-              >
-                <motion.div
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="bg-white p-4 sm:p-6 rounded-lg w-[95%] sm:w-4/5 max-h-[90vh] shadow-lg flex flex-col"
-                >
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-center text-lg font-semibold flex-1">
-                      लेखाशीर्ष तपशील
-                    </h2>
-                    <button
-                      onClick={() => setIsLekhashirshModalOpen(false)}
-                      className="text-gray-500 hover:text-gray-700 text-xl"
-                    >
-                      ✕
-                    </button>
-                  </div>
+                            {
+                              isLekhashirshModalOpen && (
+                                <div
+                                  className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+                                  onClick={() => setIsLekhashirshModalOpen(false)}
+                                >
+                                  <motion.div
+                                    initial={{ scale: 0.9, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="bg-white p-4 sm:p-6 rounded-lg w-[95%] sm:w-4/5 max-h-[90vh] shadow-lg flex flex-col"
+                                  >
+                                    <div className="flex justify-between items-center mb-4">
+                                      <h2 className="text-center text-lg font-semibold flex-1">
+                                        लेखाशीर्ष तपशील
+                                      </h2>
+                                      <button
+                                        onClick={() => setIsLekhashirshModalOpen(false)}
+                                        className="text-gray-500 hover:text-gray-700 text-xl"
+                                      >
+                                        ✕
+                                      </button>
+                                    </div>
 
-                  <div className="overflow-x-auto flex-1 overflow-y-auto">
-                    <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
-                      <TableHeader>
-                        <TableRow className="bg-blue-900">
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap w-12">
-                            <Checkbox
-                              checked={
-                                lekhashirshDetails.length > 0 &&
-                                selectedLekhashirsh.size ===
-                                  lekhashirshDetails.length
-                              }
-                              onCheckedChange={handleSelectAllLekhashirsh}
-                              className="border-white"
-                            />
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Account Code
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Gl Name
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Account Name
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Challan no
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Date
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Paymode
-                          </TableHead>
-                          <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
-                            Amount
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {lekhashirshDetails.map((detail, index) => (
-                          <TableRow key={index} className="hover:bg-gray-50">
-                            <TableCell className="p-2 text-center">
-                              <Checkbox
-                                checked={selectedLekhashirsh.has(index)}
-                                onCheckedChange={() =>
-                                  handleLekhashirshSelect(index)
-                                }
-                              />
-                            </TableCell>
-                            <TableCell className="p-2 text-center">
-                              {detail.ACCNO}
-                            </TableCell>
-                            <TableCell className="p-2 text-left">
-                              {detail.GLNAME}
-                            </TableCell>
-                            <TableCell className="p-2 text-left">
-                              {detail.ACCOUNTNAME}
-                            </TableCell>
-                            <TableCell className="p-2 text-center">
-                              {detail.CHALLANO}
-                            </TableCell>
-                            <TableCell className="p-2 text-center">
-                              {formatDateForDisplay(detail.RECDATE)}
-                            </TableCell>
-                            <TableCell className="p-2 text-center">
-                              {detail.RECMODNAME}
-                            </TableCell>
-                            <TableCell className="p-2 text-right">
-                              {detail.AMOUNT?.toLocaleString("en-IN")}
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                        {lekhashirshDetails.length === 0 && (
-                          <TableRow>
-                            <TableCell
-                              colSpan={8}
-                              className="text-center py-8 text-gray-500"
-                            >
-                              कोणतीही माहिती उपलब्ध नाही
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </TableBody>
-                    </Table>
-                  </div>
+                                    <div className="overflow-x-auto flex-1 overflow-y-auto">
+                                      <Table className="w-full max-md:min-w-380 [&_thead_tr:hover]:bg-[#083c76]">
+                                        <TableHeader>
+                                          <TableRow className="bg-blue-900">
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap w-12">
+                                              <Checkbox
+                                                checked={
+                                                  lekhashirshDetails.length > 0 &&
+                                                  selectedLekhashirsh.size ===
+                                                  lekhashirshDetails.length
+                                                }
+                                                onCheckedChange={handleSelectAllLekhashirsh}
+                                                className="border-white"
+                                              />
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Account Code
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Gl Name
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Account Name
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Challan no
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Date
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Paymode
+                                            </TableHead>
+                                            <TableHead className="text-white text-center font-semibold p-3 whitespace-nowrap">
+                                              Amount
+                                            </TableHead>
+                                          </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                          {lekhashirshDetails.map((detail, index) => (
+                                            <TableRow key={index} className="hover:bg-gray-50">
+                                              <TableCell className="p-2 text-center">
+                                                <Checkbox
+                                                  checked={selectedLekhashirsh.has(index)}
+                                                  onCheckedChange={() =>
+                                                    handleLekhashirshSelect(index)
+                                                  }
+                                                />
+                                              </TableCell>
+                                              <TableCell className="p-2 text-center">
+                                                {detail.ACCNO}
+                                              </TableCell>
+                                              <TableCell className="p-2 text-left">
+                                                {detail.GLNAME}
+                                              </TableCell>
+                                              <TableCell className="p-2 text-left">
+                                                {detail.ACCOUNTNAME}
+                                              </TableCell>
+                                              <TableCell className="p-2 text-center">
+                                                {detail.CHALLANO}
+                                              </TableCell>
+                                              <TableCell className="p-2 text-center">
+                                                {formatDateForDisplay(detail.RECDATE)}
+                                              </TableCell>
+                                              <TableCell className="p-2 text-center">
+                                                {detail.RECMODNAME}
+                                              </TableCell>
+                                              <TableCell className="p-2 text-right">
+                                                {detail.AMOUNT?.toLocaleString("en-IN")}
+                                              </TableCell>
+                                            </TableRow>
+                                          ))}
+                                          {lekhashirshDetails.length === 0 && (
+                                            <TableRow>
+                                              <TableCell
+                                                colSpan={8}
+                                                className="text-center py-8 text-gray-500"
+                                              >
+                                                कोणतीही माहिती उपलब्ध नाही
+                                              </TableCell>
+                                            </TableRow>
+                                          )}
+                                        </TableBody>
+                                      </Table>
+                                    </div>
 
-                  <div className="sticky bottom-0 bg-white pt-4 flex justify-center gap-4 border-t">
-                    <Button onClick={() => handleLekhashirshOk(values)}>
-                      Ok
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      onClick={() => setIsLekhashirshModalOpen(false)}
-                    >
-                      Close
-                    </Button>
-                  </div>
-                </motion.div>
-              </div>
-            )}
-          </Form>
-        );
-      }}
-    </Formik>
-  );
+                                    <div className="sticky bottom-0 bg-white pt-4 flex justify-center gap-4 border-t">
+                                      <Button onClick={() => handleLekhashirshOk(values)}>
+                                        Ok
+                                      </Button>
+                                      <Button
+                                        variant="destructive"
+                                        onClick={() => setIsLekhashirshModalOpen(false)}
+                                      >
+                                        Close
+                                      </Button>
+                                    </div>
+                                  </motion.div>
+                                </div>
+                              )
+                            }
+                          </Form >
+                      );
+}}
+                    </Formik >
+                  );
 };
 
-export default FrmCashDeposit;
+                  export default FrmCashDeposit;

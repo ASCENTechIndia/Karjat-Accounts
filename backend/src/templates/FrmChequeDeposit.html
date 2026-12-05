@@ -3,672 +3,666 @@
 
 <head>
 
-<meta charset="UTF-8" />
+    <meta charset="UTF-8" />
 
-<title>
-Cheque/DD/PO Pay-In-Slip
-</title>
+    <title>
+        Cheque/DD/PO Pay-In-Slip
+    </title>
 
-<style>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-}
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000;
+        }
 
-body{
-    font-family:Arial, Helvetica, sans-serif;
-    color:#000;
-}
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
 
-@page{
-    size:A4;
-    margin:10mm;
-}
+        .page {
+            width: 100%;
+            min-height: 100%;
+        }
 
-.page{
-    width:100%;
-    min-height:100%;
-}
+        .border-box {
+            border: 1.5px solid #000;
+        }
 
-.border-box{
-    border:1.5px solid #000;
-}
+        /* ================= HEADER ================= */
 
-/* ================= HEADER ================= */
+        .header-wrapper {
+            position: relative;
+            padding: 8px 10px 0px 10px;
+            min-height: 95px;
+        }
 
-.header-wrapper{
-    position:relative;
-    padding:8px 10px 0px 10px;
-    min-height:95px;
-}
+        .header {
+            display: flex;
+            align-items: flex-start;
+        }
 
-.header{
-    display:flex;
-    align-items:flex-start;
-}
+        .logo {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+        }
 
-.logo{
-    width:55px;
-    height:55px;
-    object-fit:contain;
-}
+        .main-title-wrapper {
+            flex: 1;
+            text-align: center;
+        }
 
-.main-title-wrapper{
-    flex:1;
-    text-align:center;
-}
+        .main-title {
+            font-size: 16px;
+            font-weight: bold;
+        }
 
-.main-title{
-    font-size:16px;
-    font-weight:bold;
-}
+        .sub-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
 
-.sub-title{
-    font-size:16px;
-    font-weight:bold;
-    margin-top:8px;
-}
+        .sub-title-marathi {
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
 
-.sub-title-marathi{
-    font-size:14px;
-    font-weight:bold;
-    margin-top:5px;
-}
+        .right-info {
+            position: absolute;
+            right: 15px;
+            top: 18px;
+            font-size: 12px;
+            line-height: 24px;
+        }
 
-.right-info{
-    position:absolute;
-    right:15px;
-    top:18px;
-    font-size:12px;
-    line-height:24px;
-}
+        /* ================= TABLE ================= */
 
-/* ================= TABLE ================= */
+        .main-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
 
-.main-table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:12px;
-}
+        .main-table th,
+        .main-table td {
+            border: 1px solid #000;
+            padding: 4px;
+            vertical-align: top;
+        }
 
-.main-table th,
-.main-table td{
-    border:1px solid #000;
-    padding:4px;
-    vertical-align:top;
-}
+        .text-right {
+            text-align: right;
+        }
 
-.text-right{
-    text-align:right;
-}
+        .text-center {
+            text-align: center;
+        }
 
-.text-center{
-    text-align:center;
-}
+        .bold {
+            font-weight: bold;
+        }
 
-.bold{
-    font-weight:bold;
-}
+        /* ================= SIGN ================= */
 
-/* ================= SIGN ================= */
+        .signature-box {
+            width: 220px;
+            margin-left: auto;
+            margin-top: 40px;
+            text-align: center;
+            font-size: 12px;
+        }
 
-.signature-box{
-    width:220px;
-    margin-left:auto;
-    margin-top:40px;
-    text-align:center;
-    font-size:12px;
-}
+        .signature-line {
+            border-top: 1px solid #000;
+            padding-top: 4px;
+        }
 
-.signature-line{
-    border-top:1px solid #000;
-    padding-top:4px;
-}
+        /* ================= COUNTER FOIL ================= */
 
-/* ================= COUNTER FOIL ================= */
+        .counter-box {
+            border: 1.5px solid #000;
+            border-radius: 18px;
+            min-height: 360px;
+            position: relative;
+            padding: 28px 35px;
+            margin-top: 40px;
+        }
 
-.counter-box{
-    border:1.5px solid #000;
-    border-radius:18px;
-    min-height:360px;
-    position:relative;
-    padding:28px 35px;
-    margin-top:40px;
-}
+        .counter-title {
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+        }
 
-.counter-title{
-    text-align:center;
-    font-size:13px;
-    font-weight:bold;
-}
+        .counter-bank {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 18px;
+        }
 
-.counter-bank{
-    text-align:center;
-    font-size:16px;
-    font-weight:bold;
-    margin-top:18px;
-}
+        .counter-city {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 8px;
+            margin-bottom: 35px;
+        }
 
-.counter-city{
-    text-align:center;
-    font-size:13px;
-    margin-top:8px;
-    margin-bottom:35px;
-}
+        .seal-box {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            width: 110px;
+            height: 55px;
+            border: 1.5px solid #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
 
-.seal-box{
-    position:absolute;
-    top:20px;
-    right:28px;
-    width:110px;
-    height:55px;
-    border:1.5px solid #000;
-    border-radius:50%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:12px;
-}
+        .counter-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
 
-.counter-table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:13px;
-}
+        .counter-table td {
+            padding: 10px 0;
+            vertical-align: top;
+        }
 
-.counter-table td{
-    padding:10px 0;
-    vertical-align:top;
-}
+        .label {
+            width: 22%;
+            font-weight: bold;
+        }
 
-.label{
-    width:22%;
-    font-weight:bold;
-}
+        .colon {
+            width: 3%;
+        }
 
-.colon{
-    width:3%;
-}
-
-.value{
-    width:25%;
-}
-
-</style>
+        .value {
+            width: 25%;
+        }
+    </style>
 
 </head>
 
 <body>
 
-<div class="page">
+    <div class="page">
 
-<!-- ================= MAIN BOX ================= -->
+        <!-- ================= MAIN BOX ================= -->
 
-<div class="border-box">
+        <div class="border-box">
 
-<!-- HEADER -->
-<div class="header-wrapper">
+            <!-- HEADER -->
+            <div class="header-wrapper">
 
-<div class="header">
+                <div class="header">
 
-<div>
-<img class="logo" src="{{logo}}" />
-</div>
+                    <div>
+                        <img class="logo" src="{{logo}}" />
+                    </div>
 
-<div class="main-title-wrapper">
+                    <div class="main-title-wrapper">
 
-<div class="main-title">
-{{corporationName}}
-</div>
+                        <div class="main-title">
+                            {{corporationName}}
+                        </div>
 
-<div class="sub-title">
-Cheque/DD/PO Pay-In-Slip
-</div>
+                        <div class="sub-title">
+                            Cheque/DD/PO Pay-In-Slip
+                        </div>
 
-<div class="sub-title-marathi">
-चेक/डीडी/पीओ भरणा पावती
-</div>
+                        <div class="sub-title-marathi">
+                            चेक/डीडी/पीओ भरणा पावती
+                        </div>
 
-</div>
+                    </div>
 
-</div>
+                </div>
 
-<div class="right-info">
+                <div class="right-info">
 
-<div>
-<b>Date / दिनांक :</b>
-{{slipDate}}
-</div>
+                    <div>
+                        <b>Date / दिनांक :</b>
+                        {{slipDate}}
+                    </div>
 
-<div>
-<b>Time / वेळ :</b>
-{{printTime}}
-</div>
+                    <div>
+                        <b>Time / वेळ :</b>
+                        {{printTime}}
+                    </div>
 
-<div>
-<b>Page/ पान :</b>
-Page 1 of 1
-</div>
+                    <div>
+                        <b>Page/ पान :</b>
+                        Page 1 of 1
+                    </div>
 
-</div>
+                </div>
 
-</div>
+            </div>
 
-<!-- BANK DETAILS -->
+            <!-- BANK DETAILS -->
 
-<div style="
+            <div style="
 padding:15px 10px;
 font-size:12px;
 min-height:70px;
 ">
 
-<table style="
+                <table style="
 width:100%;
 border-collapse:collapse;
 ">
 
-<tr>
+                    <tr>
 
-<td style="
+                        <td style="
 width:60%;
 font-weight:bold;
 ">
 
-Bank Name / बँकेचे नाव :
-&nbsp;&nbsp;&nbsp;&nbsp;
+                            Bank Name / बँकेचे नाव :
+                            &nbsp;&nbsp;&nbsp;&nbsp;
 
-{{bankName}}
+                            {{bankName}}
 
-</td>
+                        </td>
 
-<td style="
+                        <td style="
 width:40%;
 font-weight:bold;
 ">
 
-Branch / शाखा :
+                            Branch / शाखा :
 
-{{branchName}}
+                            {{branchName}}
 
-</td>
+                        </td>
 
-</tr>
+                    </tr>
 
-<tr>
+                    <tr>
 
-<td style="
+                        <td style="
 padding-top:30px;
 font-weight:bold;
 ">
 
-Pan No / पॅन क्रमांक :
+                            Pan No / पॅन क्रमांक :
 
-{{panNo}}
+                            {{panNo}}
 
-</td>
+                        </td>
 
-<td></td>
+                        <td></td>
 
-</tr>
+                    </tr>
 
-</table>
+                </table>
 
-</div>
+            </div>
 
-<!-- SLIP TABLE -->
+            <!-- SLIP TABLE -->
 
-<table class="main-table">
+            <table class="main-table">
 
-<thead>
+                <thead>
 
-<tr>
+                    <tr>
 
-<th style="width:16%;">
-Slip No / पावती क्र.
-</th>
+                        <th style="width:16%;">
+                            Slip No / पावती क्र.
+                        </th>
 
-<th style="width:20%;">
-Slip Date / पावती दिनांक
-</th>
+                        <th style="width:20%;">
+                            Slip Date / पावती दिनांक
+                        </th>
 
-<th style="width:32%;">
-Account Type / खाते प्रकार
-</th>
+                        <th style="width:32%;">
+                            Account Type / खाते प्रकार
+                        </th>
 
-<th style="width:32%;">
-Account No / खाते क्र.
-</th>
+                        <th style="width:32%;">
+                            Account No / खाते क्र.
+                        </th>
 
-</tr>
+                    </tr>
 
-</thead>
+                </thead>
 
-<tbody>
+                <tbody>
 
-<tr>
+                    <tr>
 
-<td>
-{{slipNo}}
-</td>
+                        <td>
+                            {{slipNo}}
+                        </td>
 
-<td>
-{{slipDate}}
-</td>
+                        <td>
+                            {{slipDate}}
+                        </td>
 
-<td>
-{{accountType}}
-</td>
+                        <td>
+                            {{accountType}}
+                        </td>
 
-<td class="text-right">
-{{accountNo}}
-</td>
+                        <td class="text-right">
+                            {{accountNo}}
+                        </td>
 
-</tr>
+                    </tr>
 
-</tbody>
+                </tbody>
 
-</table>
+            </table>
 
-<!-- CHEQUE TABLE -->
+            <!-- CHEQUE TABLE -->
 
-<table class="main-table" style="margin-top:2px;">
+            <table class="main-table" style="margin-top:2px;">
 
-<thead>
+                <thead>
 
-<tr>
+                    <tr>
 
-<th style="width:8%;">
-Sr.No /
-<br>
-अनु क्रमांक
-</th>
+                        <th style="width:8%;">
+                            Sr.No /
+                            <br>
+                            अनु क्रमांक
+                        </th>
 
-<th style="width:28%;">
-Drawee Bank's Name
-& Place /
-आहरित बँकेचे
-नाव व स्थान
-</th>
+                        <th style="width:28%;">
+                            Drawee Bank's Name
+                            & Place /
+                            आहरित बँकेचे
+                            नाव व स्थान
+                        </th>
 
-<th style="width:20%;">
-Cheque/DD/PO.No./
-<br>
-धनादेश / डीडी / पी. ओ. क्र.
-</th>
+                        <th style="width:20%;">
+                            Cheque/DD/PO.No./
+                            <br>
+                            धनादेश / डीडी / पी. ओ. क्र.
+                        </th>
 
-<th style="width:20%;">
-Cheque/DD/PO.Date./
-<br>
-धनादेश / डीडी / पी. ओ. दिनांक
-</th>
+                        <th style="width:20%;">
+                            Cheque/DD/PO.Date./
+                            <br>
+                            धनादेश / डीडी / पी. ओ. दिनांक
+                        </th>
 
-<th style="width:24%;">
-Amount / रक्कम
-</th>
+                        <th style="width:24%;">
+                            Amount / रक्कम
+                        </th>
 
-</tr>
+                    </tr>
 
-</thead>
+                </thead>
 
-<tbody>
+                <tbody>
 
-{{#each rows}}
+                    {{#each rows}}
 
-<tr>
+                    <tr>
 
-<td class="text-center">
-{{inc @index}}
-</td>
+                        <td class="text-center">
+                            {{inc @index}}
+                        </td>
 
-<td>
-{{CHEQBANKNAME}}
-</td>
+                        <td>
+                            {{CHEQBANKNAME}}
+                        </td>
 
-<td class="text-right">
-{{CHEQNO}}
-</td>
+                        <td class="text-right">
+                            {{CHEQNO}}
+                        </td>
 
-<td>
-{{CHEQDT}}
-</td>
+                        <td>
+                            {{CHEQDT}}
+                        </td>
 
-<td class="text-right">
-{{AMOUNT}}
-</td>
+                        <td class="text-right">
+                            {{AMOUNT}}
+                        </td>
 
-</tr>
+                    </tr>
 
-{{/each}}
+                    {{/each}}
 
-<tr>
+                    <tr>
 
-<td colspan="4"
-class="text-right bold"
-style="padding:10px;">
+                        <td colspan="4" class="text-right bold" style="padding:10px;">
 
-Total Amount/ एकूण रक्कम :
+                            Total Amount/ एकूण रक्कम :
 
-</td>
+                        </td>
 
-<td class="text-right bold">
+                        <td class="text-right bold">
 
-{{totalAmount}}
+                            {{totalAmount}}
 
-</td>
+                        </td>
 
-</tr>
+                    </tr>
 
-<tr>
+                    <tr>
 
-<td colspan="2"
-class="bold"
-style="padding:20px 5px;">
+                        <td colspan="2" class="bold" style="padding:20px 5px;">
 
-Amount in words / रक्कम शब्दात
+                            Amount in words / रक्कम शब्दात
 
-</td>
+                        </td>
 
-<td colspan="3">
+                        <td colspan="3">
 
-{{amountInWords}}
+                            {{amountInWords}}
 
-</td>
+                        </td>
 
-</tr>
+                    </tr>
 
-</tbody>
+                </tbody>
 
-</table>
+            </table>
 
-</div>
+        </div>
 
-<!-- SIGN -->
+        <!-- SIGN -->
 
-<div class="signature-box">
+        <div class="signature-box">
 
-<div class="signature-line">
+            <div class="signature-line">
 
-Depositor's Signature
-<br>
-/जमाकर्त्याची सही
+                Depositor's Signature
+                <br>
+                /जमाकर्त्याची सही
 
-</div>
+            </div>
 
-</div>
+        </div>
 
-<!-- ================= COUNTER FOIL ================= -->
+        <!-- ================= COUNTER FOIL ================= -->
 
-<div class="counter-box">
+        <div class="counter-box">
 
-<div class="counter-title">
-Counter Foil /प्रतिपत्र
-</div>
+            <div class="counter-title">
+                Counter Foil /प्रतिपत्र
+            </div>
 
-<div class="seal-box">
-seal
-</div>
+            <div class="seal-box">
+                seal
+            </div>
 
-<div class="counter-bank">
-{{bankName}}
-</div>
+            <div class="counter-bank">
+                {{bankName}}
+            </div>
 
-<div class="counter-city">
-अहमदनगर
-</div>
+            <div class="counter-city">
+                कर्जत
+            </div>
 
-<table class="counter-table">
+            <table class="counter-table">
 
-<tr>
+                <tr>
 
-<td class="label">
-Ward/ वॉर्ड
-</td>
+                    <td class="label">
+                        Ward/ वॉर्ड
+                    </td>
 
-<td class="colon">
-:
-</td>
+                    <td class="colon">
+                        :
+                    </td>
 
-<td class="value">
-{{ward}}
-</td>
+                    <td class="value">
+                        {{ward}}
+                    </td>
 
-<td class="label">
-Account type / खाते प्रकार
-</td>
+                    <td class="label">
+                        Account type / खाते प्रकार
+                    </td>
 
-<td class="colon">
-:
-</td>
+                    <td class="colon">
+                        :
+                    </td>
 
-<td class="value">
-{{accountType}}
-</td>
+                    <td class="value">
+                        {{accountType}}
+                    </td>
 
-</tr>
+                </tr>
 
-<tr>
+                <tr>
 
-<td class="label">
-Slip No. /पावती क्र
-</td>
+                    <td class="label">
+                        Slip No. /पावती क्र
+                    </td>
 
-<td class="colon">
-:
-</td>
+                    <td class="colon">
+                        :
+                    </td>
 
-<td class="value">
-{{slipNo}}
-</td>
+                    <td class="value">
+                        {{slipNo}}
+                    </td>
 
-<td class="label">
-Account no /खाते क्र
-</td>
+                    <td class="label">
+                        Account no /खाते क्र
+                    </td>
 
-<td class="colon">
-:
-</td>
+                    <td class="colon">
+                        :
+                    </td>
 
-<td class="value">
-{{accountNo}}
-</td>
+                    <td class="value">
+                        {{accountNo}}
+                    </td>
 
-</tr>
+                </tr>
 
-<tr>
+                <tr>
 
-<td class="label">
-Slip Date / पावती दिनांक
-</td>
+                    <td class="label">
+                        Slip Date / पावती दिनांक
+                    </td>
 
-<td class="colon">
-:
-</td>
+                    <td class="colon">
+                        :
+                    </td>
 
-<td class="value">
-{{slipDate}}
-</td>
+                    <td class="value">
+                        {{slipDate}}
+                    </td>
 
-<td></td>
-<td></td>
-<td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
 
-</tr>
+                </tr>
 
-<tr>
+                <tr>
 
-<td class="label">
-Total Amount/ एकूण रक्कम
-</td>
+                    <td class="label">
+                        Total Amount/ एकूण रक्कम
+                    </td>
 
-<td class="colon">
-:
-</td>
+                    <td class="colon">
+                        :
+                    </td>
 
-<td class="value">
-{{totalAmount}}
-</td>
+                    <td class="value">
+                        {{totalAmount}}
+                    </td>
 
-<td></td>
-<td></td>
-<td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
 
-</tr>
+                </tr>
 
-<tr>
+                <tr>
 
-<td class="label">
-Amount in Words रक्कम शब्दात
-</td>
+                    <td class="label">
+                        Amount in Words रक्कम शब्दात
+                    </td>
 
-<td class="colon">
-:
-</td>
+                    <td class="colon">
+                        :
+                    </td>
 
-<td colspan="4">
-{{amountInWords}}
-</td>
+                    <td colspan="4">
+                        {{amountInWords}}
+                    </td>
 
-</tr>
+                </tr>
 
-<tr>
+                <tr>
 
-<td class="label">
-By/ कोणाचे
-</td>
+                    <td class="label">
+                        By/ कोणाचे
+                    </td>
 
-<td class="colon">
-:
-</td>
+                    <td class="colon">
+                        :
+                    </td>
 
-<td colspan="4">
-{{corporationName}}
-</td>
+                    <td colspan="4">
+                        {{corporationName}}
+                    </td>
 
-</tr>
+                </tr>
 
-<tr>
+                <tr>
 
-<td class="label">
-PAN No/ पॅन क्रमांक
-</td>
+                    <td class="label">
+                        PAN No/ पॅन क्रमांक
+                    </td>
 
-<td class="colon">
-:
-</td>
+                    <td class="colon">
+                        :
+                    </td>
 
-<td colspan="4">
-{{panNo}}
-</td>
+                    <td colspan="4">
+                        {{panNo}}
+                    </td>
 
-</tr>
+                </tr>
 
-</table>
+            </table>
 
-</div>
+        </div>
 
-</div>
+    </div>
 
 </body>
 
