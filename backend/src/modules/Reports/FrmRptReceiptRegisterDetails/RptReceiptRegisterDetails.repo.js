@@ -16,7 +16,7 @@ async function getTransactionReport(filters) {
     SELECT a.trnsdate, a.transno, a.docno, a.glcode, acc.glname, a.accno, acc.accname, d.deptname,
            vz.zoneename, agd.var_grampanch_grampanch AS grampanch, a.amount, 
            a.narration, apd.var_partymst_partyname AS partyname, 
-           0 AS BudgetCode, acc.functioncode, acc.objectcode, a.nidhi_id
+           0 AS BudgetCode, acc.functioncode, acc.objectcode, a.nidhi_id, arm.num_receiptmst_refno as refno
     FROM transview a
     INNER JOIN accountview_web acc ON a.glcode = acc.glcode AND a.accno = acc.accno AND acc.ulbid = a.ulbid
     INNER JOIN aoac_receiptmst_def arm ON arm.num_receiptmst_trnsno = a.transno AND arm.num_receiptmst_ulbid = a.ulbid
