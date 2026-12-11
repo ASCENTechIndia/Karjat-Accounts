@@ -265,15 +265,19 @@ async function getBudgetExpenditureReport(filters) {
       LEFT JOIN aoac_budgetconfig_det sg
         ON sg.num_budgetconfig_headid =
            map.num_budgetaccmap_subgroup
+            and sg.num_budgetconfig_ulbid=a.ulbid  
 
       LEFT JOIN aoac_budgetconfig_det g
         ON g.num_budgetconfig_headid = sg.num_budgetconfig_parentid
+         and g.num_budgetconfig_ulbid=sg.num_budgetconfig_ulbid 
 
       LEFT JOIN aoac_budgetconfig_det sh
         ON sh.num_budgetconfig_headid = g.num_budgetconfig_parentid
+         and sh.num_budgetconfig_ulbid=g.num_budgetconfig_ulbid 
 
       LEFT JOIN aoac_budgetconfig_det h
         ON h.num_budgetconfig_headid = sh.num_budgetconfig_parentid
+         and h.num_budgetconfig_ulbid=sh.num_budgetconfig_ulbid 
 
       WHERE a.trnsdate >= TO_DATE(:fromDate, 'DD-MON-YYYY')
         AND a.trnsdate < TO_DATE(:toDate, 'DD-MON-YYYY') + 1
